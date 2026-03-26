@@ -1,0 +1,211 @@
+---
+# Headless Service — redis (for StatefulSet pod DNS)
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis-headless
+  namespace: ecommerce
+  labels:
+    app: redis
+spec:
+  type: ClusterIP
+  clusterIP: None
+  selector:
+    app: redis
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: redis
+    - name: sentinel
+      port: 26379
+      targetPort: sentinel
+
+---
+# Service — redis (stable client endpoint — always points to master via sentinel)
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: ecommerce
+  labels:
+    app: redis
+spec:
+  type: ClusterIP
+  selector:
+    app: redis
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: redis
+    - name: sentinel
+      port: 26379
+      targetPort: sentinel
+
+---
+# StatefulSet — redis with Sentinel (3 replicas: 1 master + 2 replicas)
+# Sentinel provides automatic failover without requiring a Redis Cluster.
+# Each pod runs both a Redis data node and a Sentinel process.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: redis
+  namespace: ecommerce
+  labels:
+    app: redis
+spec:
+  serviceName: redis-headless
+  replicas: 3
+  selector:
+    matchLabels:
+      app: redis
+  updateStrategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: redis
+    spec:
+      terminationGracePeriodSeconds: 30
+      initContainers:
+        # Determine whether this pod is the initial master (pod-0) and write
+        # the correct redis.conf and sentinel.conf based on its ordinal.
+        - name: config
+          image: redis:7.2-alpine
+          command:
+            - sh
+            - -c
+            - |
+              HOSTNAME=$(hostname)
+              INDEX=${HOSTNAME##*-}
+              MASTER_HOSTNAME="redis-0.redis-headless.${NAMESPACE}.svc.cluster.local"
+
+              # Redis config
+              cat > /etc/redis/redis.conf <<EOF
+              bind 0.0.0.0
+              protected-mode no
+              port 6379
+              dir /data
+              requirepass ${REDIS_PASSWORD}
+              masterauth ${REDIS_PASSWORD}
+              EOF
+
+              if [ "$INDEX" = "0" ]; then
+                echo "Starting as master"
+              else
+                echo "Starting as replica, replicating from $MASTER_HOSTNAME"
+                echo "replicaof $MASTER_HOSTNAME 6379" >> /etc/redis/redis.conf
+              fi
+
+              # Sentinel config
+              cat > /etc/redis/sentinel.conf <<EOF
+              bind 0.0.0.0
+              port 26379
+              sentinel monitor mymaster $MASTER_HOSTNAME 6379 2
+              sentinel auth-pass mymaster ${REDIS_PASSWORD}
+              sentinel down-after-milliseconds mymaster 5000
+              sentinel failover-timeout mymaster 60000
+              sentinel parallel-syncs mymaster 1
+              EOF
+          env:
+            - name: NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ecommerce-secrets
+                  key: REDIS_PASSWORD
+          volumeMounts:
+            - name: redis-config
+              mountPath: /etc/redis
+      containers:
+        - name: redis
+          image: redis:7.2-alpine
+          imagePullPolicy: IfNotPresent
+          command:
+            - redis-server
+            - /etc/redis/redis.conf
+          ports:
+            - name: redis
+              containerPort: 6379
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ecommerce-secrets
+                  key: REDIS_PASSWORD
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - redis-cli -a $REDIS_PASSWORD ping
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - redis-cli -a $REDIS_PASSWORD ping
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 3
+          volumeMounts:
+            - name: redis-data
+              mountPath: /data
+            - name: redis-config
+              mountPath: /etc/redis
+
+        - name: sentinel
+          image: redis:7.2-alpine
+          imagePullPolicy: IfNotPresent
+          command:
+            - redis-sentinel
+            - /etc/redis/sentinel.conf
+          ports:
+            - name: sentinel
+              containerPort: 26379
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "100m"
+              memory: "128Mi"
+          livenessProbe:
+            exec:
+              command: ["redis-cli", "-p", "26379", "ping"]
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "-p", "26379", "ping"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          volumeMounts:
+            - name: redis-config
+              mountPath: /etc/redis
+
+      volumes:
+        - name: redis-config
+          emptyDir: {}
+
+  volumeClaimTemplates:
+    - metadata:
+        name: redis-data
+        namespace: ecommerce
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 5Gi

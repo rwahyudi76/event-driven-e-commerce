@@ -1,0 +1,119 @@
+---
+# Deployment — gateway
+# The API gateway is the single entry-point for all external client traffic.
+# It reverse-proxies to internal services and handles auth, rate limiting,
+# and correlation ID injection.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway
+  namespace: ecommerce
+  labels:
+    app: gateway
+    version: "1.0.0"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: gateway
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: gateway
+        version: "1.0.0"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics"
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: gateway
+          image: registry.gitlab.com/w11ga/event-driven-ecommerce/gateway:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: ecommerce-config
+            - secretRef:
+                name: ecommerce-secrets
+          env:
+            - name: SERVICE_NAME
+              value: gateway
+            - name: PORT
+              value: "8000"
+            - name: USER_SERVICE_URL
+              value: "http://user-service.ecommerce.svc.cluster.local"
+            - name: PRODUCT_SERVICE_URL
+              value: "http://product-service.ecommerce.svc.cluster.local"
+            - name: ORDER_SERVICE_URL
+              value: "http://order-service.ecommerce.svc.cluster.local"
+            - name: PAYMENT_SERVICE_URL
+              value: "http://payment-service.ecommerce.svc.cluster.local"
+            - name: NOTIFICATION_SERVICE_URL
+              value: "http://notification-service.ecommerce.svc.cluster.local"
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sh", "-c", "sleep 5"]
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchExpressions:
+                    - key: app
+                      operator: In
+                      values:
+                        - gateway
+                topologyKey: kubernetes.io/hostname
+
+---
+# Service — gateway (ClusterIP)
+# Exposed externally via the Ingress resource in ingress.yaml.
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway
+  namespace: ecommerce
+  labels:
+    app: gateway
+spec:
+  type: ClusterIP
+  selector:
+    app: gateway
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP

@@ -1,0 +1,43 @@
+apiVersion: v2
+name: event-driven-ecommerce
+description: >
+  Helm chart for the event-driven e-commerce platform.
+  Deploys all microservices (gateway, user, product, order, payment, notification)
+  together with RabbitMQ, Redis Sentinel, and PostgreSQL infrastructure.
+type: application
+version: "1.0.0"
+appVersion: "1.0.0"
+
+keywords:
+  - ecommerce
+  - event-driven
+  - microservices
+  - rabbitmq
+  - golang
+
+home: https://gitlab.com/w11ga/event-driven-ecommerce
+sources:
+  - https://gitlab.com/w11ga/event-driven-ecommerce
+
+maintainers:
+  - name: w11ga
+    email: dev@w11ga.dev
+
+dependencies:
+  # RabbitMQ from Bitnami — used as the event bus.
+  - name: rabbitmq
+    version: "14.x.x"
+    repository: https://charts.bitnami.com/bitnami
+    condition: rabbitmq.enabled
+
+  # Redis from Bitnami — session store and cache.
+  - name: redis
+    version: "19.x.x"
+    repository: https://charts.bitnami.com/bitnami
+    condition: redis.enabled
+
+  # PostgreSQL from Bitnami — primary datastore.
+  - name: postgresql
+    version: "15.x.x"
+    repository: https://charts.bitnami.com/bitnami
+    condition: postgresql.enabled

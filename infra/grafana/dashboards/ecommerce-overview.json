@@ -1,0 +1,170 @@
+{
+  "__inputs": [],
+  "__requires": [
+    { "type": "grafana",    "id": "grafana",    "name": "Grafana",    "version": "10.0.0" },
+    { "type": "datasource", "id": "prometheus", "name": "Prometheus", "version": "1.0.0"  },
+    { "type": "panel",      "id": "timeseries", "name": "Time series","version": ""        },
+    { "type": "panel",      "id": "stat",       "name": "Stat",       "version": ""        },
+    { "type": "panel",      "id": "heatmap",    "name": "Heatmap",    "version": ""        }
+  ],
+  "annotations": { "list": [] },
+  "description": "Event-Driven E-Commerce — service health overview",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+
+    { "datasource": "Prometheus", "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 1 } ] }, "unit": "short" } }, "gridPos": { "h": 4, "w": 3, "x": 0, "y": 0 }, "id": 1, "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "orientation": "auto", "textMode": "auto", "colorMode": "background" }, "title": "Gateway UP", "type": "stat", "targets": [ { "expr": "up{job=\"gateway\"}", "legendFormat": "gateway", "refId": "A" } ] },
+    { "datasource": "Prometheus", "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 1 } ] } } }, "gridPos": { "h": 4, "w": 3, "x": 3, "y": 0 }, "id": 2, "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" }, "title": "User Service UP", "type": "stat", "targets": [ { "expr": "up{job=\"user-service\"}", "legendFormat": "user", "refId": "A" } ] },
+    { "datasource": "Prometheus", "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 1 } ] } } }, "gridPos": { "h": 4, "w": 3, "x": 6, "y": 0 }, "id": 3, "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" }, "title": "Product Service UP", "type": "stat", "targets": [ { "expr": "up{job=\"product-service\"}", "legendFormat": "product", "refId": "A" } ] },
+    { "datasource": "Prometheus", "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 1 } ] } } }, "gridPos": { "h": 4, "w": 3, "x": 9, "y": 0 }, "id": 4, "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" }, "title": "Order Service UP", "type": "stat", "targets": [ { "expr": "up{job=\"order-service\"}", "legendFormat": "order", "refId": "A" } ] },
+    { "datasource": "Prometheus", "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 1 } ] } } }, "gridPos": { "h": 4, "w": 3, "x": 12, "y": 0 }, "id": 5, "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" }, "title": "Payment Service UP", "type": "stat", "targets": [ { "expr": "up{job=\"payment-service\"}", "legendFormat": "payment", "refId": "A" } ] },
+    { "datasource": "Prometheus", "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 1 } ] } } }, "gridPos": { "h": 4, "w": 3, "x": 15, "y": 0 }, "id": 6, "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" }, "title": "Notification Service UP", "type": "stat", "targets": [ { "expr": "up{job=\"notification-service\"}", "legendFormat": "notification", "refId": "A" } ] },
+
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "unit": "reqps" } },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "id": 10,
+      "options": { "tooltip": { "mode": "multi" } },
+      "title": "HTTP Request Rate (all services)",
+      "type": "timeseries",
+      "targets": [ { "expr": "sum(rate(http_requests_total[1m])) by (service, method)", "legendFormat": "{{service}} {{method}}", "refId": "A" } ]
+    },
+
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "unit": "s" } },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "id": 11,
+      "title": "HTTP p99 Request Latency",
+      "type": "timeseries",
+      "targets": [ { "expr": "histogram_quantile(0.99, sum(rate(http_request_duration_seconds_bucket[5m])) by (service, le))", "legendFormat": "{{service}} p99", "refId": "A" } ]
+    },
+
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "yellow", "value": 0.01 }, { "color": "red", "value": 0.05 } ] },
+          "unit": "percentunit"
+        }
+      },
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 12 },
+      "id": 20,
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "orientation": "auto" },
+      "title": "Service Error Rate (5xx / total)",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total{status=~\"5..\"}[5m])) by (service) / sum(rate(http_requests_total[5m])) by (service)",
+          "legendFormat": "{{service}}",
+          "refId": "A"
+        }
+      ]
+    },
+
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "unit": "short" } },
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 12 },
+      "id": 21,
+      "title": "Active Sagas",
+      "type": "timeseries",
+      "targets": [
+        { "expr": "sum(saga_active_total) by (service)", "legendFormat": "{{service}} active sagas", "refId": "A" }
+      ]
+    },
+
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "unit": "short" } },
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 18 },
+      "id": 22,
+      "title": "Saga Success vs Failure Rate",
+      "type": "timeseries",
+      "targets": [
+        { "expr": "sum(rate(http_requests_total{path=~\"/saga.*\",status=\"200\"}[5m])) by (service)", "legendFormat": "{{service}} success", "refId": "A" },
+        { "expr": "sum(rate(http_requests_total{path=~\"/saga.*\",status=~\"4..|5..\"}[5m])) by (service)", "legendFormat": "{{service}} failure", "refId": "B" }
+      ]
+    },
+
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "unit": "short" } },
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 18 },
+      "id": 23,
+      "title": "RabbitMQ Queue Depth per Service",
+      "type": "timeseries",
+      "targets": [
+        { "expr": "rabbitmq_queue_depth", "legendFormat": "{{service}} / {{queue}}", "refId": "A" }
+      ]
+    },
+
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "scheme", "scheme": "Spectral" },
+          "unit": "s"
+        }
+      },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 24 },
+      "id": 30,
+      "title": "Request Latency Heatmap",
+      "type": "heatmap",
+      "options": {
+        "calculate": true,
+        "yAxis": { "unit": "s" },
+        "color": { "scheme": "Spectral", "exponent": 0.5 }
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(http_request_duration_seconds_bucket[5m])) by (le)",
+          "legendFormat": "{{le}}",
+          "refId": "A",
+          "format": "heatmap"
+        }
+      ]
+    },
+
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "unit": "short" } },
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 32 },
+      "id": 40,
+      "title": "Cache Hit / Miss Rate",
+      "type": "timeseries",
+      "targets": [
+        { "expr": "sum(rate(cache_hits_total[5m])) by (service, cache)",   "legendFormat": "{{service}} {{cache}} hits",   "refId": "A" },
+        { "expr": "sum(rate(cache_misses_total[5m])) by (service, cache)", "legendFormat": "{{service}} {{cache}} misses", "refId": "B" }
+      ]
+    },
+
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "unit": "s" } },
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 32 },
+      "id": 41,
+      "title": "Go GC Duration p99",
+      "type": "timeseries",
+      "targets": [
+        { "expr": "histogram_quantile(0.99, sum(rate(go_gc_duration_seconds_bucket[5m])) by (job, le))", "legendFormat": "{{job}} GC p99", "refId": "A" }
+      ]
+    }
+
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "tags": ["ecommerce", "overview"],
+  "templating": { "list": [] },
+  "time": { "from": "now-1h", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "E-Commerce Overview",
+  "uid": "ecommerce-overview-v2",
+  "version": 2
+}

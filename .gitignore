@@ -1,0 +1,49 @@
+# ── Secrets & environment ───────────────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.crt
+
+# ── Go build artefacts ──────────────────────────────────────────────────────
+# Compiled binaries
+/bin/
+/dist/
+/tmp/
+**/tmp/
+
+# Go module cache (keep go.sum in VCS)
+vendor/
+
+# Test output
+*.test
+*.out
+coverage.html
+coverage*.out
+
+# Air (hot-reload) temp files
+.air/
+tmp/
+
+# ── Docker ──────────────────────────────────────────────────────────────────
+# Don't ignore docker-compose files — they are checked in
+# Ignore local override files
+docker-compose.local.yml
+docker-compose.override.yml
+
+# ── IDEs & editors ──────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ── Logs ────────────────────────────────────────────────────────────────────
+*.log
+logs/
+
+# ── Node (if any front-end tooling is added later) ──────────────────────────
+node_modules/

@@ -1,0 +1,236 @@
+# Default values for event-driven-ecommerce Helm chart.
+# Override with: helm upgrade --install ecommerce . -f my-values.yaml
+
+# ---- Global ----------------------------------------------------------------
+global:
+  imageRegistry: registry.gitlab.com/w11ga/event-driven-ecommerce
+  imagePullPolicy: Always
+  namespace: ecommerce
+  environment: production
+
+# ---- Gateway ---------------------------------------------------------------
+gateway:
+  enabled: true
+  image:
+    repository: gateway
+    tag: latest
+  replicas: 2
+  port: 8000
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+
+# ---- User Service ----------------------------------------------------------
+userService:
+  enabled: true
+  image:
+    repository: user-service
+    tag: latest
+  replicas: 2
+  port: 8080
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+
+# ---- Product Service -------------------------------------------------------
+productService:
+  enabled: true
+  image:
+    repository: product-service
+    tag: latest
+  replicas: 2
+  port: 8081
+  resources:
+    requests:
+      cpu: 150m
+      memory: 256Mi
+    limits:
+      cpu: 750m
+      memory: 512Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+
+# ---- Order Service ---------------------------------------------------------
+orderService:
+  enabled: true
+  image:
+    repository: order-service
+    tag: latest
+  replicas: 2
+  port: 8082
+  resources:
+    requests:
+      cpu: 200m
+      memory: 256Mi
+    limits:
+      cpu: 1000m
+      memory: 512Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+  pdb:
+    enabled: true
+    minAvailable: 1
+
+# ---- Payment Service -------------------------------------------------------
+paymentService:
+  enabled: true
+  image:
+    repository: payment-service
+    tag: latest
+  replicas: 2
+  port: 8083
+  resources:
+    requests:
+      cpu: 200m
+      memory: 256Mi
+    limits:
+      cpu: 1000m
+      memory: 512Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+  pdb:
+    enabled: true
+    minAvailable: 1
+
+# ---- Notification Service --------------------------------------------------
+notificationService:
+  enabled: true
+  image:
+    repository: notification-service
+    tag: latest
+  # Single replica — pure consumer; no public traffic.
+  replicas: 1
+  port: 8084
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 128Mi
+  autoscaling:
+    enabled: false
+
+# ---- Ingress ---------------------------------------------------------------
+ingress:
+  enabled: true
+  className: nginx
+  host: api.ecommerce.local
+  tls:
+    enabled: true
+    secretName: ecommerce-tls
+  annotations:
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
+
+# ---- Infrastructure — RabbitMQ (Bitnami) -----------------------------------
+rabbitmq:
+  enabled: true
+  replicaCount: 3
+  auth:
+    username: ecommerce
+    # Override with --set rabbitmq.auth.password=... at deploy time.
+    password: CHANGE_ME
+    erlangCookie: CHANGE_ME_ERLANG_COOKIE
+  clustering:
+    enabled: true
+  persistence:
+    enabled: true
+    size: 10Gi
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+  metrics:
+    enabled: true
+
+# ---- Infrastructure — Redis (Bitnami) --------------------------------------
+redis:
+  enabled: true
+  architecture: replication
+  sentinel:
+    enabled: true
+    masterSet: mymaster
+    quorum: 2
+  auth:
+    enabled: true
+    # Override with --set redis.auth.password=... at deploy time.
+    password: CHANGE_ME
+  master:
+    persistence:
+      enabled: true
+      size: 5Gi
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+  replica:
+    replicaCount: 2
+    persistence:
+      enabled: true
+      size: 5Gi
+  metrics:
+    enabled: true
+
+# ---- Infrastructure — PostgreSQL (Bitnami) ---------------------------------
+postgresql:
+  enabled: true
+  auth:
+    database: ecommerce
+    username: ecommerce_user
+    # Override with --set postgresql.auth.password=... at deploy time.
+    password: CHANGE_ME
+  primary:
+    persistence:
+      enabled: true
+      size: 20Gi
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+      limits:
+        cpu: 2000m
+        memory: 2Gi
+  metrics:
+    enabled: true
+
+# ---- Observability ---------------------------------------------------------
+monitoring:
+  prometheus:
+    enabled: true
+    scrapeInterval: 15s
+  grafana:
+    enabled: false  # Deploy Grafana separately; dashboards live in infra/grafana/

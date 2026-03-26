@@ -1,0 +1,44 @@
+---
+# ConfigMap — shared environment variables injected into every service pod.
+# Sensitive values (passwords, tokens) live in secrets.yaml — never here.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ecommerce-config
+  namespace: ecommerce
+data:
+  # ---- Postgres ----
+  POSTGRES_DB: ecommerce
+  POSTGRES_HOST: postgres.ecommerce.svc.cluster.local
+  POSTGRES_PORT: "5432"
+
+  # ---- Redis ----
+  REDIS_HOST: redis.ecommerce.svc.cluster.local
+  REDIS_PORT: "6379"
+  REDIS_SENTINEL_HOST: redis.ecommerce.svc.cluster.local
+  REDIS_SENTINEL_PORT: "26379"
+  REDIS_MASTER_NAME: mymaster
+
+  # ---- RabbitMQ ----
+  RABBITMQ_HOST: rabbitmq.ecommerce.svc.cluster.local
+  RABBITMQ_PORT: "5672"
+  RABBITMQ_VHOST: "/"
+
+  # ---- Service ports ----
+  USER_SERVICE_PORT: "8080"
+  PRODUCT_SERVICE_PORT: "8081"
+  ORDER_SERVICE_PORT: "8082"
+  PAYMENT_SERVICE_PORT: "8083"
+  NOTIFICATION_SERVICE_PORT: "8084"
+  GATEWAY_PORT: "8000"
+
+  # ---- Observability ----
+  LOG_LEVEL: info
+  LOG_FORMAT: json
+  METRICS_ENABLED: "true"
+
+  # ---- Feature flags ----
+  SAGA_TIMEOUT_SECONDS: "300"
+  PAYMENT_RETRY_MAX: "3"
+  WEBHOOK_RETRY_MAX: "3"
+  WEBHOOK_TIMEOUT_SECONDS: "10"

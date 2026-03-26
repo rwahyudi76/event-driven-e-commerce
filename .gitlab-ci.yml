@@ -1,0 +1,236 @@
+# ---------------------------------------------------------------------------
+# Event-Driven E-Commerce — GitLab CI/CD Pipeline
+# ---------------------------------------------------------------------------
+# Stages: lint → test → build → (deploy — add later)
+# ---------------------------------------------------------------------------
+
+default:
+  image: golang:1.22-alpine
+  before_script:
+    - apk add --no-cache git make
+
+variables:
+  GOFLAGS: "-mod=mod"
+  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_CERTDIR: "/certs"
+  REGISTRY: $CI_REGISTRY
+  IMAGE_TAG: $CI_COMMIT_SHORT_SHA
+
+stages:
+  - lint
+  - test
+  - build
+
+# ---------------------------------------------------------------------------
+# Lint
+# ---------------------------------------------------------------------------
+
+.lint-template: &lint-template
+  stage: lint
+  script:
+    - go install github.com/golangci/golangci-lint/cmd/golangci-lint@v1.59.1
+    - golangci-lint run ./...
+  allow_failure: false
+
+lint:shared:
+  <<: *lint-template
+  before_script:
+    - apk add --no-cache git
+  script:
+    - cd shared
+    - go install github.com/golangci/golangci-lint/cmd/golangci-lint@v1.59.1
+    - golangci-lint run ./...
+
+lint:gateway:
+  <<: *lint-template
+  script:
+    - cd services/gateway
+    - go install github.com/golangci/golangci-lint/cmd/golangci-lint@v1.59.1
+    - golangci-lint run ./...
+
+lint:user:
+  <<: *lint-template
+  script:
+    - cd services/user
+    - go install github.com/golangci/golangci-lint/cmd/golangci-lint@v1.59.1
+    - golangci-lint run ./...
+
+lint:product:
+  <<: *lint-template
+  script:
+    - cd services/product
+    - go install github.com/golangci/golangci-lint/cmd/golangci-lint@v1.59.1
+    - golangci-lint run ./...
+
+lint:order:
+  <<: *lint-template
+  script:
+    - cd services/order
+    - go install github.com/golangci/golangci-lint/cmd/golangci-lint@v1.59.1
+    - golangci-lint run ./...
+
+lint:payment:
+  <<: *lint-template
+  script:
+    - cd services/payment
+    - go install github.com/golangci/golangci-lint/cmd/golangci-lint@v1.59.1
+    - golangci-lint run ./...
+
+lint:notification:
+  <<: *lint-template
+  script:
+    - cd services/notification
+    - go install github.com/golangci/golangci-lint/cmd/golangci-lint@v1.59.1
+    - golangci-lint run ./...
+
+# ---------------------------------------------------------------------------
+# Test
+# ---------------------------------------------------------------------------
+
+.test-template: &test-template
+  stage: test
+  script:
+    - go test ./... -v -count=1 -timeout=120s
+
+test:shared:
+  <<: *test-template
+  before_script:
+    - apk add --no-cache git
+    - cd shared
+  script:
+    - go test ./... -v -count=1
+
+test:gateway:
+  <<: *test-template
+  before_script:
+    - apk add --no-cache git
+    - cd services/gateway
+  script:
+    - go test ./... -v -count=1 -timeout=120s
+
+test:user:
+  <<: *test-template
+  before_script:
+    - apk add --no-cache git
+    - cd services/user
+  script:
+    - go test ./... -v -count=1 -timeout=120s
+
+test:product:
+  <<: *test-template
+  before_script:
+    - apk add --no-cache git
+    - cd services/product
+  script:
+    - go test ./... -v -count=1 -timeout=120s
+
+test:order:
+  <<: *test-template
+  before_script:
+    - apk add --no-cache git
+    - cd services/order
+  script:
+    - go test ./... -v -count=1 -timeout=120s
+
+test:payment:
+  <<: *test-template
+  before_script:
+    - apk add --no-cache git
+    - cd services/payment
+  script:
+    - go test ./... -v -count=1 -timeout=120s
+
+test:notification:
+  <<: *test-template
+  before_script:
+    - apk add --no-cache git
+    - cd services/notification
+  script:
+    - go test ./... -v -count=1 -timeout=120s
+
+# ---------------------------------------------------------------------------
+# Build (Docker images pushed to GitLab Container Registry)
+# ---------------------------------------------------------------------------
+
+.build-template: &build-template
+  stage: build
+  image: docker:24
+  services:
+    - docker:24-dind
+  before_script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+  only:
+    - main
+    - /^release\/.*$/
+
+build:gateway:
+  <<: *build-template
+  script:
+    - |
+      docker build \
+        --file services/gateway/Dockerfile \
+        --tag "$REGISTRY/$CI_PROJECT_PATH/gateway:$IMAGE_TAG" \
+        --tag "$REGISTRY/$CI_PROJECT_PATH/gateway:latest" \
+        .
+    - docker push "$REGISTRY/$CI_PROJECT_PATH/gateway:$IMAGE_TAG"
+    - docker push "$REGISTRY/$CI_PROJECT_PATH/gateway:latest"
+
+build:user:
+  <<: *build-template
+  script:
+    - |
+      docker build \
+        --file services/user/Dockerfile \
+        --tag "$REGISTRY/$CI_PROJECT_PATH/user-service:$IMAGE_TAG" \
+        --tag "$REGISTRY/$CI_PROJECT_PATH/user-service:latest" \
+        .
+    - docker push "$REGISTRY/$CI_PROJECT_PATH/user-service:$IMAGE_TAG"
+    - docker push "$REGISTRY/$CI_PROJECT_PATH/user-service:latest"
+
+build:product:
+  <<: *build-template
+  script:
+    - |
+      docker build \
+        --file services/product/Dockerfile \
+        --tag "$REGISTRY/$CI_PROJECT_PATH/product-service:$IMAGE_TAG" \
+        --tag "$REGISTRY/$CI_PROJECT_PATH/product-service:latest" \
+        .
+    - docker push "$REGISTRY/$CI_PROJECT_PATH/product-service:$IMAGE_TAG"
+    - docker push "$REGISTRY/$CI_PROJECT_PATH/product-service:latest"
+
+build:order:
+  <<: *build-template
+  script:
+    - |
+      docker build \
+        --file services/order/Dockerfile \
+        --tag "$REGISTRY/$CI_PROJECT_PATH/order-service:$IMAGE_TAG" \
+        --tag "$REGISTRY/$CI_PROJECT_PATH/order-service:latest" \
+        .
+    - docker push "$REGISTRY/$CI_PROJECT_PATH/order-service:$IMAGE_TAG"
+    - docker push "$REGISTRY/$CI_PROJECT_PATH/order-service:latest"
+
+build:payment:
+  <<: *build-template
+  script:
+    - |
+      docker build \
+        --file services/payment/Dockerfile \
+        --tag "$REGISTRY/$CI_PROJECT_PATH/payment-service:$IMAGE_TAG" \
+        --tag "$REGISTRY/$CI_PROJECT_PATH/payment-service:latest" \
+        .
+    - docker push "$REGISTRY/$CI_PROJECT_PATH/payment-service:$IMAGE_TAG"
+    - docker push "$REGISTRY/$CI_PROJECT_PATH/payment-service:latest"
+
+build:notification:
+  <<: *build-template
+  script:
+    - |
+      docker build \
+        --file services/notification/Dockerfile \
+        --tag "$REGISTRY/$CI_PROJECT_PATH/notification-service:$IMAGE_TAG" \
+        --tag "$REGISTRY/$CI_PROJECT_PATH/notification-service:latest" \
+        .
+    - docker push "$REGISTRY/$CI_PROJECT_PATH/notification-service:$IMAGE_TAG"
+    - docker push "$REGISTRY/$CI_PROJECT_PATH/notification-service:latest"

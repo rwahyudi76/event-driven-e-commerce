@@ -1,0 +1,78 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    project: event-driven-ecommerce
+    env: local
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []
+
+rule_files: []
+
+scrape_configs:
+  # Prometheus itself
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # API Gateway
+  - job_name: gateway
+    static_configs:
+      - targets: ["gateway:8080"]
+    metrics_path: /metrics
+    scrape_interval: 10s
+
+  # User Service
+  - job_name: user-service
+    static_configs:
+      - targets: ["user-service:8001"]
+    metrics_path: /metrics
+    scrape_interval: 10s
+
+  # Product Service
+  - job_name: product-service
+    static_configs:
+      - targets: ["product-service:8002"]
+    metrics_path: /metrics
+    scrape_interval: 10s
+
+  # Order Service
+  - job_name: order-service
+    static_configs:
+      - targets: ["order-service:8003"]
+    metrics_path: /metrics
+    scrape_interval: 10s
+
+  # Payment Service
+  - job_name: payment-service
+    static_configs:
+      - targets: ["payment-service:8004"]
+    metrics_path: /metrics
+    scrape_interval: 10s
+
+  # Notification Service
+  - job_name: notification-service
+    static_configs:
+      - targets: ["notification-service:8005"]
+    metrics_path: /metrics
+    scrape_interval: 10s
+
+  # RabbitMQ (requires rabbitmq_prometheus plugin — enabled in rabbitmq:management image)
+  - job_name: rabbitmq
+    static_configs:
+      - targets: ["rabbitmq:15692"]
+    metrics_path: /metrics
+    scrape_interval: 30s
+
+  # Redis Exporter (add redis-exporter sidecar to scrape Redis metrics)
+  # - job_name: redis
+  #   static_configs:
+  #     - targets: ["redis-exporter:9121"]
+
+  # PostgreSQL Exporter (add postgres-exporter sidecars per instance)
+  # - job_name: postgres-user
+  #   static_configs:
+  #     - targets: ["postgres-exporter-user:9187"]
