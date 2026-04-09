@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Manual — Observability Engine | Event-Driven E-Commerce</title>
+<style>
+  :root { --bg: #101419; --surface: #181c21; --surface-high: #262a30; --primary: #adc6ff; --secondary: #4edea3; --text: #e0e2ea; --text-dim: #c2c6d6; --error: #ffb4ab; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+  .container { max-width: 960px; margin: 0 auto; padding: 40px 24px; }
+  h1 { font-size: 2.5rem; font-weight: 700; color: var(--primary); margin-bottom: 8px; letter-spacing: -0.02em; }
+  h2 { font-size: 1.75rem; font-weight: 600; color: var(--primary); margin: 56px 0 16px; padding-bottom: 8px; border-bottom: 2px solid #262a30; }
+  h3 { font-size: 1.25rem; font-weight: 600; color: var(--text); margin: 32px 0 12px; }
+  h4 { font-size: 1rem; font-weight: 500; color: var(--secondary); margin: 24px 0 8px; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.8rem; }
+  p { margin: 8px 0; color: var(--text-dim); }
+  .subtitle { color: var(--text-dim); font-size: 1.1rem; margin-bottom: 32px; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 2px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+  .badge-admin { background: rgba(77,142,255,0.15); color: #4d8eff; }
+  .badge-seller { background: rgba(78,222,163,0.15); color: #4edea3; }
+  .badge-customer { background: rgba(255,179,173,0.15); color: #ffb3ad; }
+  .badge-devops { background: rgba(173,198,255,0.15); color: #adc6ff; }
+  .badge-all { background: rgba(224,226,234,0.1); color: #e0e2ea; }
+  .screenshot { margin: 16px 0 24px; border: 1px solid #262a30; border-radius: 4px; overflow: hidden; }
+  .screenshot img { width: 100%; display: block; }
+  .screenshot-label { background: var(--surface); padding: 8px 16px; font-size: 0.75rem; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
+  .step { background: var(--surface); padding: 20px 24px; margin: 16px 0; border-radius: 4px; border-left: 3px solid var(--primary); }
+  .step-number { display: inline-block; width: 28px; height: 28px; background: rgba(77,142,255,0.15); color: var(--primary); text-align: center; line-height: 28px; border-radius: 2px; font-weight: 600; font-size: 0.85rem; margin-right: 10px; }
+  .role-section { background: var(--surface); padding: 24px; margin: 24px 0; border-radius: 4px; }
+  .role-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .role-icon { width: 40px; height: 40px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+  .role-icon-admin { background: rgba(77,142,255,0.2); }
+  .role-icon-seller { background: rgba(78,222,163,0.2); }
+  .role-icon-customer { background: rgba(255,179,173,0.2); }
+  .role-icon-devops { background: rgba(173,198,255,0.2); }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+  th { text-align: left; padding: 10px 16px; background: var(--surface-high); color: var(--text-dim); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  td { padding: 10px 16px; border-bottom: 1px solid #1c2025; font-size: 0.9rem; }
+  .toc { background: var(--surface); padding: 24px; border-radius: 4px; margin: 24px 0; }
+  .toc a { color: var(--primary); text-decoration: none; display: block; padding: 4px 0; font-size: 0.9rem; }
+  .toc a:hover { text-decoration: underline; }
+  code { font-family: 'JetBrains Mono', monospace; background: var(--surface-high); padding: 2px 6px; border-radius: 2px; font-size: 0.85em; color: var(--secondary); }
+  .access-matrix td:nth-child(n+2) { text-align: center; }
+  .check { color: var(--secondary); }
+  .cross { color: #555; }
+  hr { border: none; border-top: 1px solid #262a30; margin: 40px 0; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- ═══════════════ COVER ═══════════════ -->
+<h1>Observability Engine</h1>
+<p class="subtitle">User Manual — Event-Driven E-Commerce Platform<br>
+<span style="color:#8c909f; font-size:0.85rem;">Version 1.0 · March 2026 · Saga Sentinel Design System</span></p>
+
+<!-- ═══════════════ TOC ═══════════════ -->
+<div class="toc">
+<h3 style="margin-top:0">Table of Contents</h3>
+<a href="#overview">1. Platform Overview</a>
+<a href="#roles">2. User Roles & Access Matrix</a>
+<a href="#getting-started">3. Getting Started (Registration & Login)</a>
+<a href="#admin">4. Admin Journey — Full System Monitoring</a>
+<a href="#seller">5. Seller Journey — Order & Product Monitoring</a>
+<a href="#customer">6. Customer Journey — Order Tracking</a>
+<a href="#devops">7. DevOps Journey — Infrastructure & Observability</a>
+<a href="#mobile">8. Mobile & Tablet Experience</a>
+<a href="#architecture">9. System Architecture</a>
+</div>
+
+<!-- ═══════════════ 1. OVERVIEW ═══════════════ -->
+<h2 id="overview">1. Platform Overview</h2>
+<p>The <strong>Observability Engine</strong> is a real-time monitoring dashboard for an event-driven e-commerce platform built on microservices architecture with the Saga Pattern. It provides visibility into distributed transactions, message queues, service health, and system metrics.</p>
+
+<h3>Key Features</h3>
+<table>
+<tr><th>Feature</th><th>Description</th></tr>
+<tr><td>System Health Dashboard</td><td>Real-time overview of all microservices, request rates, error rates, and latency</td></tr>
+<tr><td>Saga Transaction Monitor</td><td>Visual pipeline showing each step of distributed transactions (order → stock → payment)</td></tr>
+<tr><td>Event Broker View</td><td>RabbitMQ queue monitoring, Dead Letter Queue management, and message trace timeline</td></tr>
+<tr><td>Failure & Circuit Breaker</td><td>Failure log with circuit breaker status per service</td></tr>
+<tr><td>Prometheus Metrics</td><td>Charts for request rate, latency percentiles (p50/p95/p99), and error rate trends</td></tr>
+<tr><td>Log Viewer</td><td>Searchable, filterable structured log viewer with JSON syntax highlighting</td></tr>
+</table>
+
+<h3>Technology Stack</h3>
+<p><strong>Backend:</strong> Go 1.22, chi/v5, PostgreSQL 16, Redis 7, RabbitMQ 3.13, NATS JetStream</p>
+<p><strong>Frontend:</strong> Next.js 14, React 18, TailwindCSS, Recharts, Zustand, TanStack Query</p>
+<p><strong>Patterns:</strong> Saga Orchestration, CQRS, Event Sourcing, Circuit Breaker</p>
+<p><strong>Observability:</strong> Prometheus, Grafana, Structured JSON Logging (zap)</p>
+
+<!-- ═══════════════ 2. ROLES ═══════════════ -->
+<h2 id="roles">2. User Roles & Access Matrix</h2>
+<p>The platform supports three user roles with a fourth operational persona:</p>
+
+<div class="role-section">
+<div class="role-header"><div class="role-icon role-icon-admin">👑</div><div><strong>Admin</strong><p style="margin:0">Full access to all monitoring, configuration, and management features</p></div></div>
+<div class="role-header"><div class="role-icon role-icon-seller">🏪</div><div><strong>Seller</strong><p style="margin:0">Access to order monitoring, product events, and transaction tracing</p></div></div>
+<div class="role-header"><div class="role-icon role-icon-customer">🛒</div><div><strong>Customer</strong><p style="margin:0">Access to order status tracking and transaction details</p></div></div>
+<div class="role-header"><div class="role-icon role-icon-devops">⚙️</div><div><strong>DevOps Operator</strong> <span class="badge badge-devops">admin role</span><p style="margin:0">Infrastructure monitoring, service health, logs, and metrics</p></div></div>
+</div>
+
+<h3>Access Matrix</h3>
+<table class="access-matrix">
+<tr><th>Page</th><th>Admin</th><th>Seller</th><th>Customer</th><th>DevOps</th></tr>
+<tr><td>System Overview</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td></tr>
+<tr><td>Service Registry</td><td class="check">✓</td><td class="cross">—</td><td class="cross">—</td><td class="check">✓</td></tr>
+<tr><td>Order Saga Monitor</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td></tr>
+<tr><td>Saga Transaction Detail</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td></tr>
+<tr><td>Event Broker / Queues</td><td class="check">✓</td><td class="check">✓</td><td class="cross">—</td><td class="check">✓</td></tr>
+<tr><td>Failure Log & Circuit Breakers</td><td class="check">✓</td><td class="cross">—</td><td class="cross">—</td><td class="check">✓</td></tr>
+<tr><td>Prometheus Metrics</td><td class="check">✓</td><td class="cross">—</td><td class="cross">—</td><td class="check">✓</td></tr>
+<tr><td>System Logs</td><td class="check">✓</td><td class="cross">—</td><td class="cross">—</td><td class="check">✓</td></tr>
+<tr><td>Settings / Configuration</td><td class="check">✓</td><td class="cross">—</td><td class="cross">—</td><td class="check">✓</td></tr>
+</table>
+
+<!-- ═══════════════ 3. GETTING STARTED ═══════════════ -->
+<h2 id="getting-started">3. Getting Started</h2>
+
+<div style="background:#0a0e13; padding:20px; margin:20px 0; border:1px solid rgba(173,198,255,0.06); overflow-x:auto;">
+<div style="font-size:11px; font-weight:700; color:#8c909f; text-transform:uppercase; letter-spacing:3px; text-align:center; margin-bottom:14px; font-family:Inter;">Onboarding Flow</div>
+<svg width="780" height="100" viewBox="0 0 780 100" fill="none">
+  <defs><marker id="af1" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#adc6ff"/></marker></defs>
+  <rect x="10" y="28" width="130" height="44" rx="2" fill="#181c21" stroke="#adc6ff" stroke-width="1.5"/>
+  <text x="75" y="47" text-anchor="middle" fill="#adc6ff" font-size="11" font-weight="700" font-family="Inter">LANDING PAGE</text>
+  <text x="75" y="62" text-anchor="middle" fill="#8c909f" font-size="9" font-family="JetBrains Mono">/</text>
+  <line x1="140" y1="50" x2="170" y2="50" stroke="#adc6ff" stroke-width="1.5" marker-end="url(#af1)"/>
+
+  <rect x="170" y="28" width="120" height="44" rx="2" fill="#181c21" stroke="#4edea3" stroke-width="1.5"/>
+  <text x="230" y="47" text-anchor="middle" fill="#4edea3" font-size="11" font-weight="700" font-family="Inter">REGISTER</text>
+  <text x="230" y="62" text-anchor="middle" fill="#8c909f" font-size="9" font-family="JetBrains Mono">/register</text>
+  <line x1="290" y1="50" x2="320" y2="50" stroke="#adc6ff" stroke-width="1.5" marker-end="url(#af1)"/>
+
+  <rect x="320" y="28" width="120" height="44" rx="2" fill="#181c21" stroke="#adc6ff" stroke-width="1.5"/>
+  <text x="380" y="47" text-anchor="middle" fill="#e0e2ea" font-size="11" font-weight="700" font-family="Inter">LOGIN</text>
+  <text x="380" y="62" text-anchor="middle" fill="#8c909f" font-size="9" font-family="JetBrains Mono">/login</text>
+  <line x1="440" y1="50" x2="470" y2="50" stroke="#adc6ff" stroke-width="1.5" marker-end="url(#af1)"/>
+
+  <rect x="470" y="28" width="130" height="44" rx="2" fill="#181c21" stroke="#4d8eff" stroke-width="2"/>
+  <text x="535" y="47" text-anchor="middle" fill="#4d8eff" font-size="11" font-weight="800" font-family="Inter">JWT ISSUED</text>
+  <text x="535" y="62" text-anchor="middle" fill="#8c909f" font-size="9" font-family="JetBrains Mono">token → localStorage</text>
+  <line x1="600" y1="50" x2="630" y2="50" stroke="#4d8eff" stroke-width="1.5" marker-end="url(#af1)"/>
+
+  <rect x="630" y="28" width="140" height="44" rx="2" fill="#0a0e13" stroke="#4edea3" stroke-width="2"/>
+  <text x="700" y="47" text-anchor="middle" fill="#4edea3" font-size="11" font-weight="800" font-family="Inter">DASHBOARD</text>
+  <text x="700" y="62" text-anchor="middle" fill="#8c909f" font-size="9" font-family="JetBrains Mono">/overview</text>
+</svg>
+</div>
+
+<h3>3.1 Landing Page</h3>
+<p>When you first visit the Observability Engine, you'll see the landing page with platform branding, key feature highlights, and login/register buttons.</p>
+<div class="screenshot"><img src="e2e/screenshots/01-landing-page.png" alt="Landing Page"><div class="screenshot-label">Screenshot: 01-landing-page.png — Platform landing with feature overview</div></div>
+
+<div class="step"><span class="step-number">1</span> Click <strong>"Sign In"</strong> to access your account, or <strong>"Create Account"</strong> to register.</div>
+
+<h3>3.2 Registration</h3>
+<p>New users register with their name, email, and password. The system assigns the <code>customer</code> role by default. Admins can promote users to <code>seller</code> or <code>admin</code> roles.</p>
+<div class="screenshot"><img src="e2e/screenshots/04-register-page.png" alt="Register Page"><div class="screenshot-label">Screenshot: 04-register-page.png — Registration form</div></div>
+<div class="screenshot"><img src="e2e/screenshots/05-register-filled.png" alt="Register Filled"><div class="screenshot-label">Screenshot: 05-register-filled.png — Completed registration form</div></div>
+
+<div class="step"><span class="step-number">2</span> Fill in your <strong>Name</strong>, <strong>Email</strong>, and <strong>Password</strong>, then click <strong>"Create Account"</strong>.</div>
+
+<h3>3.3 Login</h3>
+<p>Returning users sign in with email and password. A JWT token is issued and stored for session management.</p>
+<div class="screenshot"><img src="e2e/screenshots/02-login-page.png" alt="Login Page"><div class="screenshot-label">Screenshot: 02-login-page.png — Login form</div></div>
+<div class="screenshot"><img src="e2e/screenshots/03-login-filled.png" alt="Login Filled"><div class="screenshot-label">Screenshot: 03-login-filled.png — Login form with credentials entered</div></div>
+
+<div class="step"><span class="step-number">3</span> Enter your <strong>Email</strong> and <strong>Password</strong>, then click <strong>"Sign In"</strong>. You'll be redirected to the System Overview dashboard.</div>
+
+<!-- ═══════════════ 4. ADMIN JOURNEY ═══════════════ -->
+<h2 id="admin">4. Admin Journey <span class="badge badge-admin">Admin</span></h2>
+<p>As an Admin, you have full visibility into all system components, transaction flows, event queues, failures, metrics, and logs.</p>
+
+<div style="background:#0a0e13; padding:20px; margin:20px 0; border:1px solid rgba(77,142,255,0.1); overflow-x:auto;">
+<div style="font-size:11px; font-weight:700; color:#8c909f; text-transform:uppercase; letter-spacing:3px; text-align:center; margin-bottom:14px; font-family:Inter;">Admin Dashboard Flow — Full Access</div>
+<svg width="900" height="280" viewBox="0 0 900 280" fill="none">
+  <defs>
+    <marker id="ab" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#4d8eff"/></marker>
+    <marker id="ag2" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#4edea3"/></marker>
+    <marker id="ar2" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#ffb4ab"/></marker>
+  </defs>
+
+  <!-- Row 1: Overview hub -->
+  <rect x="350" y="10" width="180" height="44" rx="2" fill="#0a0e13" stroke="#4d8eff" stroke-width="2"/>
+  <text x="440" y="30" text-anchor="middle" fill="#4d8eff" font-size="12" font-weight="800" font-family="Inter">SYSTEM OVERVIEW</text>
+  <text x="440" y="44" text-anchor="middle" fill="#8c909f" font-size="9" font-family="JetBrains Mono">Stats · Services · Events</text>
+
+  <!-- Branches going down -->
+  <line x1="340" y1="36" x2="80" y2="90" stroke="#4d8eff" stroke-width="1" marker-end="url(#ab)"/>
+  <line x1="380" y1="54" x2="250" y2="90" stroke="#4d8eff" stroke-width="1" marker-end="url(#ab)"/>
+  <line x1="440" y1="54" x2="440" y2="90" stroke="#4d8eff" stroke-width="1" marker-end="url(#ab)"/>
+  <line x1="500" y1="54" x2="630" y2="90" stroke="#ffb4ab" stroke-width="1" marker-end="url(#ar2)"/>
+  <line x1="540" y1="36" x2="810" y2="90" stroke="#4edea3" stroke-width="1" marker-end="url(#ag2)"/>
+
+  <!-- Row 2: Feature boxes -->
+  <rect x="10" y="90" width="140" height="52" rx="2" fill="#181c21" stroke="#4d8eff" stroke-width="1.5"/>
+  <text x="80" y="112" text-anchor="middle" fill="#e0e2ea" font-size="10" font-weight="700" font-family="Inter">SERVICES</text>
+  <text x="80" y="126" text-anchor="middle" fill="#8c909f" font-size="8" font-family="JetBrains Mono">9 cards · health</text>
+
+  <rect x="170" y="90" width="140" height="52" rx="2" fill="#181c21" stroke="#4d8eff" stroke-width="1.5"/>
+  <text x="240" y="112" text-anchor="middle" fill="#e0e2ea" font-size="10" font-weight="700" font-family="Inter">ORDERS</text>
+  <text x="240" y="126" text-anchor="middle" fill="#8c909f" font-size="8" font-family="JetBrains Mono">table · saga · heatmap</text>
+
+  <rect x="360" y="90" width="160" height="52" rx="2" fill="#181c21" stroke="#4d8eff" stroke-width="1.5"/>
+  <text x="440" y="112" text-anchor="middle" fill="#e0e2ea" font-size="10" font-weight="700" font-family="Inter">EVENT BROKER</text>
+  <text x="440" y="126" text-anchor="middle" fill="#8c909f" font-size="8" font-family="JetBrains Mono">queues · DLQ · trace</text>
+
+  <rect x="560" y="90" width="140" height="52" rx="2" fill="#181c21" stroke="#ffb4ab" stroke-width="1.5"/>
+  <text x="630" y="112" text-anchor="middle" fill="#ffb4ab" font-size="10" font-weight="700" font-family="Inter">FAILURES</text>
+  <text x="630" y="126" text-anchor="middle" fill="#8c909f" font-size="8" font-family="JetBrains Mono">log · circuit breaker</text>
+
+  <rect x="740" y="90" width="140" height="52" rx="2" fill="#181c21" stroke="#4edea3" stroke-width="1.5"/>
+  <text x="810" y="112" text-anchor="middle" fill="#4edea3" font-size="10" font-weight="700" font-family="Inter">METRICS</text>
+  <text x="810" y="126" text-anchor="middle" fill="#8c909f" font-size="8" font-family="JetBrains Mono">p50/p95/p99 · charts</text>
+
+  <!-- Row 3: Sub-features -->
+  <line x1="240" y1="142" x2="240" y2="170" stroke="#4d8eff" stroke-width="1" marker-end="url(#ab)"/>
+  <rect x="170" y="170" width="140" height="44" rx="2" fill="#1c2025" stroke="#adc6ff" stroke-width="1"/>
+  <text x="240" y="189" text-anchor="middle" fill="#adc6ff" font-size="9" font-weight="700" font-family="Inter">SAGA DETAIL</text>
+  <text x="240" y="203" text-anchor="middle" fill="#8c909f" font-size="8" font-family="JetBrains Mono">pipeline · trace · re-run</text>
+
+  <line x1="440" y1="142" x2="440" y2="170" stroke="#4d8eff" stroke-width="1" marker-end="url(#ab)"/>
+  <rect x="360" y="170" width="160" height="44" rx="2" fill="#1c2025" stroke="#adc6ff" stroke-width="1"/>
+  <text x="440" y="189" text-anchor="middle" fill="#adc6ff" font-size="9" font-weight="700" font-family="Inter">DLQ + PAYLOAD</text>
+  <text x="440" y="203" text-anchor="middle" fill="#8c909f" font-size="8" font-family="JetBrains Mono">retry · JSON · export</text>
+
+  <!-- Row 3 continued: Logs + Settings -->
+  <line x1="80" y1="142" x2="80" y2="230" stroke="#8c909f" stroke-width="1" stroke-dasharray="4" marker-end="url(#ab)"/>
+  <rect x="10" y="230" width="140" height="40" rx="2" fill="#1c2025" stroke="#adc6ff" stroke-width="1"/>
+  <text x="80" y="252" text-anchor="middle" fill="#adc6ff" font-size="9" font-weight="700" font-family="Inter">LOGS</text>
+
+  <rect x="170" y="230" width="140" height="40" rx="2" fill="#1c2025" stroke="#adc6ff" stroke-width="1"/>
+  <text x="240" y="252" text-anchor="middle" fill="#adc6ff" font-size="9" font-weight="700" font-family="Inter">SETTINGS</text>
+
+  <!-- Labels -->
+  <text x="80" y="225" text-anchor="middle" fill="#424754" font-size="8" font-family="JetBrains Mono">filter svc/level</text>
+  <text x="240" y="225" text-anchor="middle" fill="#424754" font-size="8" font-family="JetBrains Mono">gateway config</text>
+</svg>
+</div>
+
+<h3>4.1 System Overview Dashboard</h3>
+<p>The main dashboard provides a bird's-eye view of the entire distributed system. It shows real-time statistics, service health status, and a live event stream.</p>
+<div class="screenshot"><img src="e2e/screenshots/06-admin-overview.png" alt="Admin Overview"><div class="screenshot-label">Screenshot: 06-admin-overview.png — System health overview with stat cards, service registry, and live event stream</div></div>
+
+<h4>Key Elements</h4>
+<table>
+<tr><th>Element</th><th>Description</th></tr>
+<tr><td>Total Requests/s</td><td>Current request throughput across all services (e.g., 12,842 req/s)</td></tr>
+<tr><td>Order Throughput</td><td>Orders processed per minute (e.g., 842/min)</td></tr>
+<tr><td>Error Rate (%)</td><td>Current error percentage across all endpoints (target: &lt;0.1%)</td></tr>
+<tr><td>Avg Latency</td><td>Mean response time across services (target: &lt;200ms)</td></tr>
+<tr><td>Core Service Registry</td><td>Health status cards for User, Order, Product, and Payment services</td></tr>
+<tr><td>Live Event Stream</td><td>Real-time feed of system events with status indicators ([SUCCESS], [FAILURE], [WARNING])</td></tr>
+</table>
+
+<h3>4.2 Service Registry</h3>
+<p>Detailed health information for all 9 microservices including uptime, latency, error rates, and endpoint counts.</p>
+<div class="screenshot"><img src="e2e/screenshots/07-admin-services.png" alt="Admin Services"><div class="screenshot-label">Screenshot: 07-admin-services.png — Service registry showing all microservices with health indicators</div></div>
+
+<div class="step"><span class="step-number">4</span> Click <strong>"Services"</strong> in the sidebar to view detailed health status for each microservice. Green status dots indicate healthy services; red indicates degradation.</div>
+
+<h3>4.3 Order Saga Monitor</h3>
+<p>The System Order Registry shows all distributed transactions (sagas) with their current state, payment status, and saga health indicators.</p>
+<div class="screenshot"><img src="e2e/screenshots/08-admin-orders.png" alt="Admin Orders"><div class="screenshot-label">Screenshot: 08-admin-orders.png — Order table with saga health indicators and performance heatmap</div></div>
+
+<h4>Status Badges</h4>
+<table>
+<tr><th>Status</th><th>Color</th><th>Meaning</th></tr>
+<tr><td>COMPLETED</td><td style="color:#4edea3">● Green</td><td>Saga completed successfully — all steps passed</td></tr>
+<tr><td>PROCESSING</td><td style="color:#4d8eff">● Blue</td><td>Saga is in progress — steps are executing</td></tr>
+<tr><td>PENDING</td><td style="color:#8c909f">● Gray</td><td>Saga queued, awaiting execution</td></tr>
+<tr><td>FAILED</td><td style="color:#ffb4ab">● Red</td><td>Saga failed — compensation transactions triggered</td></tr>
+</table>
+
+<h3>4.4 Saga Transaction Detail</h3>
+<p>Click any order to view its complete saga pipeline — a visual flow diagram showing each transaction step, its status, and a chronological trace of all events.</p>
+<div class="screenshot"><img src="e2e/screenshots/09-admin-saga-detail.png" alt="Admin Saga Detail"><div class="screenshot-label">Screenshot: 09-admin-saga-detail.png — Visual saga pipeline with trace events timeline</div></div>
+
+<div class="step"><span class="step-number">5</span> Click an <strong>Order ID</strong> (e.g., ORD-7729-XC) to open the saga detail view. The pipeline shows: <strong>Order Created → Stock Reserved → Payment → Shipping</strong>. Failed steps are highlighted in red with compensating transactions shown below.</div>
+
+<h3>4.5 Event Broker View</h3>
+<p>Monitor RabbitMQ message queues, view Dead Letter Queue (DLQ) entries, inspect message payloads, and trace message flow through the system.</p>
+<div class="screenshot"><img src="e2e/screenshots/10-admin-events.png" alt="Admin Events"><div class="screenshot-label">Screenshot: 10-admin-events.png — Queue stats, DLQ entries, payload preview, and trace timeline</div></div>
+
+<h4>Key Sections</h4>
+<table>
+<tr><th>Section</th><th>Description</th></tr>
+<tr><td>Queue Stats</td><td>Message rate, queue depth, and active consumers for ORDER_EVENTS, PAYMENT_EVENTS, NOTIFICATION_EVENTS</td></tr>
+<tr><td>Dead Letter Queue</td><td>Failed messages with error reason and RETRY button for re-processing</td></tr>
+<tr><td>Payload Preview</td><td>JSON payload of selected message with COPY and EXPORT actions</td></tr>
+<tr><td>Trace Timeline</td><td>Visual flow: Exchange → Queue → Consumer → DLQ showing message journey</td></tr>
+</table>
+
+<div class="step"><span class="step-number">6</span> Click <strong>"Events"</strong> in the sidebar. To retry a failed message, click the <strong>"RETRY"</strong> button next to a DLQ entry. The message will be re-queued for processing.</div>
+
+<h3>4.6 Failure Log & Circuit Breakers</h3>
+<p>View all system failures with severity classification, and monitor circuit breaker status for each service.</p>
+<div class="screenshot"><img src="e2e/screenshots/11-admin-failures.png" alt="Admin Failures"><div class="screenshot-label">Screenshot: 11-admin-failures.png — Failure log table and circuit breaker status</div></div>
+
+<h3>4.7 Prometheus Metrics</h3>
+<p>Performance dashboards showing request rate, latency percentiles (p50/p95/p99), error rate trends, and queue depth over time.</p>
+<div class="screenshot"><img src="e2e/screenshots/12-admin-metrics.png" alt="Admin Metrics"><div class="screenshot-label">Screenshot: 12-admin-metrics.png — Metrics charts for request rate, latency, and error rate</div></div>
+
+<h3>4.8 System Logs</h3>
+<p>Structured log viewer with service and severity filters. Log entries are displayed in JetBrains Mono font with JSON metadata syntax highlighting.</p>
+<div class="screenshot"><img src="e2e/screenshots/13-admin-logs.png" alt="Admin Logs"><div class="screenshot-label">Screenshot: 13-admin-logs.png — Log viewer with filters and JSON syntax highlighting</div></div>
+
+<div class="step"><span class="step-number">7</span> Click <strong>"Logs"</strong> in the sidebar. Use the <strong>Service</strong> dropdown to filter by microservice, and the <strong>Level</strong> dropdown to show only ERROR or WARN entries.</div>
+
+<h3>4.9 Settings</h3>
+<p>Configure gateway endpoints, service URLs, notification preferences, and user profile settings.</p>
+<div class="screenshot"><img src="e2e/screenshots/14-admin-settings.png" alt="Admin Settings"><div class="screenshot-label">Screenshot: 14-admin-settings.png — Gateway and service configuration</div></div>
+
+<!-- ═══════════════ 5. SELLER JOURNEY ═══════════════ -->
+<h2 id="seller">5. Seller Journey <span class="badge badge-seller">Seller</span></h2>
+<p>As a Seller, you monitor order status, track transaction flows for your products, and view event activity related to orders and payments.</p>
+
+<div style="background:#0a0e13; padding:20px; margin:20px 0; border:1px solid rgba(78,222,163,0.1); overflow-x:auto;">
+<div style="font-size:11px; font-weight:700; color:#8c909f; text-transform:uppercase; letter-spacing:3px; text-align:center; margin-bottom:14px; font-family:Inter;">Seller Dashboard Flow — Order & Event Focus</div>
+<svg width="780" height="180" viewBox="0 0 780 180" fill="none">
+  <defs><marker id="as" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#4edea3"/></marker></defs>
+
+  <rect x="10" y="20" width="140" height="44" rx="2" fill="#0a0e13" stroke="#4edea3" stroke-width="2"/>
+  <text x="80" y="39" text-anchor="middle" fill="#4edea3" font-size="11" font-weight="800" font-family="Inter">OVERVIEW</text>
+  <text x="80" y="54" text-anchor="middle" fill="#8c909f" font-size="8" font-family="JetBrains Mono">stats · service health</text>
+  <line x1="150" y1="42" x2="180" y2="42" stroke="#4edea3" stroke-width="1.5" marker-end="url(#as)"/>
+
+  <rect x="180" y="20" width="150" height="44" rx="2" fill="#181c21" stroke="#4edea3" stroke-width="1.5"/>
+  <text x="255" y="39" text-anchor="middle" fill="#e0e2ea" font-size="11" font-weight="700" font-family="Inter">ORDER MONITOR</text>
+  <text x="255" y="54" text-anchor="middle" fill="#8c909f" font-size="8" font-family="JetBrains Mono">table · filter · export</text>
+
+  <line x1="330" y1="42" x2="360" y2="42" stroke="#4edea3" stroke-width="1.5" marker-end="url(#as)"/>
+  <rect x="360" y="20" width="150" height="44" rx="2" fill="#181c21" stroke="#4edea3" stroke-width="1.5"/>
+  <text x="435" y="39" text-anchor="middle" fill="#e0e2ea" font-size="11" font-weight="700" font-family="Inter">SAGA DETAIL</text>
+  <text x="435" y="54" text-anchor="middle" fill="#8c909f" font-size="8" font-family="JetBrains Mono">pipeline · trace · JSON</text>
+
+  <!-- Branch down to events -->
+  <line x1="255" y1="64" x2="255" y2="100" stroke="#4edea3" stroke-width="1" marker-end="url(#as)"/>
+  <rect x="180" y="100" width="150" height="44" rx="2" fill="#181c21" stroke="#4edea3" stroke-width="1.5"/>
+  <text x="255" y="119" text-anchor="middle" fill="#e0e2ea" font-size="11" font-weight="700" font-family="Inter">EVENT BROKER</text>
+  <text x="255" y="134" text-anchor="middle" fill="#8c909f" font-size="8" font-family="JetBrains Mono">queues · DLQ · payload</text>
+
+  <!-- Legend -->
+  <rect x="580" y="20" width="180" height="80" rx="2" fill="#181c21" stroke="#424754" stroke-width="1" stroke-dasharray="4"/>
+  <text x="670" y="42" text-anchor="middle" fill="#4edea3" font-size="10" font-weight="700" font-family="Inter">SELLER CAN:</text>
+  <text x="670" y="58" text-anchor="middle" fill="#c2c6d6" font-size="8" font-family="JetBrains Mono">✓ View orders & saga traces</text>
+  <text x="670" y="72" text-anchor="middle" fill="#c2c6d6" font-size="8" font-family="JetBrains Mono">✓ Monitor event queues</text>
+  <text x="670" y="86" text-anchor="middle" fill="#8c909f" font-size="8" font-family="JetBrains Mono">✗ No logs/metrics/settings</text>
+</svg>
+</div>
+
+<h3>5.1 Seller Dashboard</h3>
+<p>The overview shows system health focused on order processing and payment status.</p>
+<div class="screenshot"><img src="e2e/screenshots/15-seller-overview.png" alt="Seller Overview"><div class="screenshot-label">Screenshot: 15-seller-overview.png — Seller's system overview</div></div>
+
+<h3>5.2 Order Monitoring</h3>
+<p>View all orders with real-time status updates. Sellers can filter by status to find processing or failed orders.</p>
+<div class="screenshot"><img src="e2e/screenshots/16-seller-orders.png" alt="Seller Orders"><div class="screenshot-label">Screenshot: 16-seller-orders.png — Order list with saga status indicators</div></div>
+
+<div class="step"><span class="step-number">8</span> Navigate to <strong>"Orders"</strong> to see all transactions. Use status filters to find orders requiring attention (e.g., FAILED sagas that need investigation).</div>
+
+<h3>5.3 Transaction Tracing</h3>
+<p>Sellers can drill into individual orders to see the complete saga flow and identify where failures occurred.</p>
+<div class="screenshot"><img src="e2e/screenshots/17-seller-saga-trace.png" alt="Seller Saga Trace"><div class="screenshot-label">Screenshot: 17-seller-saga-trace.png — Saga pipeline view for a specific order</div></div>
+
+<h3>5.4 Event Activity</h3>
+<p>Monitor event broker queues relevant to order and payment processing.</p>
+<div class="screenshot"><img src="e2e/screenshots/18-seller-events.png" alt="Seller Events"><div class="screenshot-label">Screenshot: 18-seller-events.png — Event broker view showing order and payment queues</div></div>
+
+<!-- ═══════════════ 6. CUSTOMER JOURNEY ═══════════════ -->
+<h2 id="customer">6. Customer Journey <span class="badge badge-customer">Customer</span></h2>
+<p>As a Customer, you can track your order status and view transaction details to understand where your order is in the processing pipeline.</p>
+
+<div style="background:#0a0e13; padding:20px; margin:20px 0; border:1px solid rgba(255,179,173,0.1); overflow-x:auto;">
+<div style="font-size:11px; font-weight:700; color:#8c909f; text-transform:uppercase; letter-spacing:3px; text-align:center; margin-bottom:14px; font-family:Inter;">Customer Dashboard Flow — Order Tracking</div>
+<svg width="700" height="140" viewBox="0 0 700 140" fill="none">
+  <defs><marker id="ac" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#ffb3ad"/></marker></defs>
+
+  <rect x="10" y="30" width="140" height="50" rx="2" fill="#0a0e13" stroke="#ffb3ad" stroke-width="2"/>
+  <text x="80" y="50" text-anchor="middle" fill="#ffb3ad" font-size="11" font-weight="800" font-family="Inter">OVERVIEW</text>
+  <text x="80" y="66" text-anchor="middle" fill="#8c909f" font-size="8" font-family="JetBrains Mono">system stats</text>
+  <line x1="150" y1="55" x2="190" y2="55" stroke="#ffb3ad" stroke-width="1.5" marker-end="url(#ac)"/>
+
+  <rect x="190" y="30" width="150" height="50" rx="2" fill="#181c21" stroke="#ffb3ad" stroke-width="1.5"/>
+  <text x="265" y="50" text-anchor="middle" fill="#e0e2ea" font-size="11" font-weight="700" font-family="Inter">MY ORDERS</text>
+  <text x="265" y="66" text-anchor="middle" fill="#8c909f" font-size="8" font-family="JetBrains Mono">status · filter · click</text>
+  <line x1="340" y1="55" x2="380" y2="55" stroke="#ffb3ad" stroke-width="1.5" marker-end="url(#ac)"/>
+
+  <rect x="380" y="30" width="160" height="50" rx="2" fill="#181c21" stroke="#ffb3ad" stroke-width="1.5"/>
+  <text x="460" y="50" text-anchor="middle" fill="#e0e2ea" font-size="11" font-weight="700" font-family="Inter">ORDER DETAIL</text>
+  <text x="460" y="66" text-anchor="middle" fill="#8c909f" font-size="8" font-family="JetBrains Mono">saga pipeline · trace</text>
+
+  <!-- What customer sees -->
+  <rect x="380" y="90" width="300" height="40" rx="2" fill="#181c21" stroke="#424754" stroke-width="1" stroke-dasharray="4"/>
+  <text x="530" y="110" text-anchor="middle" fill="#8c909f" font-size="8" font-family="JetBrains Mono">
+    ● Order Created → ● Stock Reserved → ● Payment → ● Shipped
+  </text>
+  <line x1="460" y1="80" x2="460" y2="90" stroke="#424754" stroke-width="1"/>
+</svg>
+</div>
+
+<h3>6.1 Customer Dashboard</h3>
+<p>A simplified overview showing system status and order processing metrics.</p>
+<div class="screenshot"><img src="e2e/screenshots/19-customer-overview.png" alt="Customer Overview"><div class="screenshot-label">Screenshot: 19-customer-overview.png — Customer's system overview</div></div>
+
+<h3>6.2 My Orders</h3>
+<p>View all your orders with current status. Each order shows whether it's being processed, completed, or if there's an issue.</p>
+<div class="screenshot"><img src="e2e/screenshots/20-customer-orders.png" alt="Customer Orders"><div class="screenshot-label">Screenshot: 20-customer-orders.png — Customer's order list</div></div>
+
+<div class="step"><span class="step-number">9</span> Navigate to <strong>"Orders"</strong> to see your order history. Click any <strong>Order ID</strong> to view the detailed transaction flow.</div>
+
+<h3>6.3 Order Detail</h3>
+<p>Detailed view of a specific order showing the saga pipeline — each step from order creation through stock reservation, payment, and shipping.</p>
+<div class="screenshot"><img src="e2e/screenshots/21-customer-order-detail.png" alt="Customer Order Detail"><div class="screenshot-label">Screenshot: 21-customer-order-detail.png — Order saga pipeline showing transaction progress</div></div>
+
+<div class="step"><span class="step-number">10</span> The pipeline diagram shows the current state of your order. Green nodes = completed steps, blue = in progress, red = failed (the system will automatically attempt recovery via compensating transactions).</div>
+
+<!-- ═══════════════ 7. DEVOPS JOURNEY ═══════════════ -->
+<h2 id="devops">7. DevOps Journey <span class="badge badge-devops">DevOps Operator</span></h2>
+<p>DevOps operators use the admin role to focus on infrastructure health, service monitoring, log analysis, and performance metrics.</p>
+
+<div style="background:#0a0e13; padding:20px; margin:20px 0; border:1px solid rgba(173,198,255,0.1); overflow-x:auto;">
+<div style="font-size:11px; font-weight:700; color:#8c909f; text-transform:uppercase; letter-spacing:3px; text-align:center; margin-bottom:14px; font-family:Inter;">DevOps Incident Response Flow</div>
+<svg width="860" height="200" viewBox="0 0 860 200" fill="none">
+  <defs><marker id="ad" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#adc6ff"/></marker>
+  <marker id="adr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#ffb4ab"/></marker></defs>
+
+  <!-- Row 1: Main flow -->
+  <rect x="10" y="20" width="120" height="50" rx="2" fill="#181c21" stroke="#adc6ff" stroke-width="1.5"/>
+  <text x="70" y="40" text-anchor="middle" fill="#adc6ff" font-size="10" font-weight="700" font-family="Inter">SERVICES</text>
+  <text x="70" y="56" text-anchor="middle" fill="#8c909f" font-size="8" font-family="JetBrains Mono">health check</text>
+  <line x1="130" y1="45" x2="155" y2="45" stroke="#adc6ff" stroke-width="1.5" marker-end="url(#ad)"/>
+
+  <rect x="155" y="20" width="130" height="50" rx="2" fill="#181c21" stroke="#ffb4ab" stroke-width="1.5"/>
+  <text x="220" y="40" text-anchor="middle" fill="#ffb4ab" font-size="10" font-weight="700" font-family="Inter">FAILURES</text>
+  <text x="220" y="56" text-anchor="middle" fill="#8c909f" font-size="8" font-family="JetBrains Mono">breakers · alerts</text>
+  <line x1="285" y1="45" x2="310" y2="45" stroke="#adc6ff" stroke-width="1.5" marker-end="url(#ad)"/>
+
+  <rect x="310" y="20" width="130" height="50" rx="2" fill="#181c21" stroke="#adc6ff" stroke-width="1.5"/>
+  <text x="375" y="40" text-anchor="middle" fill="#e0e2ea" font-size="10" font-weight="700" font-family="Inter">QUEUES</text>
+  <text x="375" y="56" text-anchor="middle" fill="#8c909f" font-size="8" font-family="JetBrains Mono">depth · DLQ · retry</text>
+  <line x1="440" y1="45" x2="465" y2="45" stroke="#adc6ff" stroke-width="1.5" marker-end="url(#ad)"/>
+
+  <rect x="465" y="20" width="130" height="50" rx="2" fill="#181c21" stroke="#4edea3" stroke-width="1.5"/>
+  <text x="530" y="40" text-anchor="middle" fill="#4edea3" font-size="10" font-weight="700" font-family="Inter">METRICS</text>
+  <text x="530" y="56" text-anchor="middle" fill="#8c909f" font-size="8" font-family="JetBrains Mono">p99 · error rate</text>
+  <line x1="595" y1="45" x2="620" y2="45" stroke="#adc6ff" stroke-width="1.5" marker-end="url(#ad)"/>
+
+  <rect x="620" y="20" width="110" height="50" rx="2" fill="#181c21" stroke="#adc6ff" stroke-width="1.5"/>
+  <text x="675" y="40" text-anchor="middle" fill="#e0e2ea" font-size="10" font-weight="700" font-family="Inter">LOGS</text>
+  <text x="675" y="56" text-anchor="middle" fill="#8c909f" font-size="8" font-family="JetBrains Mono">root cause</text>
+  <line x1="730" y1="45" x2="755" y2="45" stroke="#4edea3" stroke-width="1.5" marker-end="url(#ad)"/>
+
+  <rect x="755" y="20" width="95" height="50" rx="2" fill="#0a0e13" stroke="#4edea3" stroke-width="2"/>
+  <text x="802" y="40" text-anchor="middle" fill="#4edea3" font-size="10" font-weight="800" font-family="Inter">FIX</text>
+  <text x="802" y="56" text-anchor="middle" fill="#8c909f" font-size="8" font-family="JetBrains Mono">settings</text>
+
+  <!-- Row 2: Decision callouts -->
+  <line x1="70" y1="70" x2="70" y2="110" stroke="#424754" stroke-width="1" stroke-dasharray="4"/>
+  <rect x="10" y="110" width="120" height="36" rx="2" fill="#181c21" stroke="#424754" stroke-width="1"/>
+  <text x="70" y="130" text-anchor="middle" fill="#8c909f" font-size="8" font-family="JetBrains Mono">All green? → OK</text>
+  <text x="70" y="142" text-anchor="middle" fill="#ffb4ab" font-size="8" font-family="JetBrains Mono">Degraded? → next →</text>
+
+  <line x1="220" y1="70" x2="220" y2="110" stroke="#424754" stroke-width="1" stroke-dasharray="4"/>
+  <rect x="160" y="110" width="120" height="36" rx="2" fill="#181c21" stroke="#424754" stroke-width="1"/>
+  <text x="220" y="130" text-anchor="middle" fill="#ffb4ab" font-size="8" font-family="JetBrains Mono">OPEN breaker?</text>
+  <text x="220" y="142" text-anchor="middle" fill="#ffb4ab" font-size="8" font-family="JetBrains Mono">→ investigate</text>
+
+  <line x1="375" y1="70" x2="375" y2="110" stroke="#424754" stroke-width="1" stroke-dasharray="4"/>
+  <rect x="315" y="110" width="120" height="36" rx="2" fill="#181c21" stroke="#424754" stroke-width="1"/>
+  <text x="375" y="130" text-anchor="middle" fill="#8c909f" font-size="8" font-family="JetBrains Mono">DLQ growing?</text>
+  <text x="375" y="142" text-anchor="middle" fill="#ffb4ab" font-size="8" font-family="JetBrains Mono">→ retry or escalate</text>
+
+  <line x1="530" y1="70" x2="530" y2="110" stroke="#424754" stroke-width="1" stroke-dasharray="4"/>
+  <rect x="470" y="110" width="120" height="36" rx="2" fill="#181c21" stroke="#424754" stroke-width="1"/>
+  <text x="530" y="130" text-anchor="middle" fill="#8c909f" font-size="8" font-family="JetBrains Mono">p99 > 2s?</text>
+  <text x="530" y="142" text-anchor="middle" fill="#ffb4ab" font-size="8" font-family="JetBrains Mono">→ check slow queries</text>
+</svg>
+</div>
+
+<h3>7.1 Service Health Monitoring</h3>
+<p>Monitor all 9 microservices with uptime, response times, error rates, and connection status.</p>
+<div class="screenshot"><img src="e2e/screenshots/22-devops-services.png" alt="DevOps Services"><div class="screenshot-label">Screenshot: 22-devops-services.png — Service health for all microservices</div></div>
+
+<div class="step"><span class="step-number">11</span> Check <strong>"Services"</strong> regularly. A service showing <span style="color:#ffb4ab">DEGRADED</span> status requires immediate investigation. Response times above 500ms indicate performance issues.</div>
+
+<h3>7.2 Message Queue Monitoring</h3>
+<p>Monitor RabbitMQ queues for message backlogs, consumer health, and dead letter accumulation.</p>
+<div class="screenshot"><img src="e2e/screenshots/23-devops-event-broker.png" alt="DevOps Event Broker"><div class="screenshot-label">Screenshot: 23-devops-event-broker.png — Queue depth, consumer count, and DLQ entries</div></div>
+
+<div class="step"><span class="step-number">12</span> Watch for rising <strong>Queue Depth</strong> (messages waiting) — this indicates consumers can't keep up. DLQ entries should be investigated and retried or escalated.</div>
+
+<h3>7.3 Failure Analysis</h3>
+<p>Review failure patterns across services, and monitor circuit breaker states to prevent cascading failures.</p>
+<div class="screenshot"><img src="e2e/screenshots/24-devops-failures.png" alt="DevOps Failures"><div class="screenshot-label">Screenshot: 24-devops-failures.png — Failure log with circuit breaker status</div></div>
+
+<h4>Circuit Breaker States</h4>
+<table>
+<tr><th>State</th><th>Meaning</th><th>Action</th></tr>
+<tr><td style="color:#4edea3">CLOSED</td><td>Normal operation — requests flow through</td><td>No action needed</td></tr>
+<tr><td style="color:#fbbf24">HALF-OPEN</td><td>Testing if service recovered — limited requests allowed</td><td>Monitor closely</td></tr>
+<tr><td style="color:#ffb4ab">OPEN</td><td>Service is down — all requests fail-fast</td><td>Investigate root cause immediately</td></tr>
+</table>
+
+<h3>7.4 Performance Metrics</h3>
+<p>Prometheus-powered dashboards for request rate, latency distribution, and error rate trends.</p>
+<div class="screenshot"><img src="e2e/screenshots/25-devops-metrics.png" alt="DevOps Metrics"><div class="screenshot-label">Screenshot: 25-devops-metrics.png — Prometheus metrics: request rate, latency percentiles, error rate</div></div>
+
+<div class="step"><span class="step-number">13</span> Monitor <strong>p99 latency</strong> — if it exceeds 2 seconds, investigate slow database queries or downstream service issues. Compare <strong>p50 vs p99</strong> to identify tail latency problems.</div>
+
+<h3>7.5 Log Analysis</h3>
+<p>Search and filter structured JSON logs across all services. Essential for debugging production issues.</p>
+<div class="screenshot"><img src="e2e/screenshots/26-devops-logs.png" alt="DevOps Logs"><div class="screenshot-label">Screenshot: 26-devops-logs.png — Log viewer with service and level filters</div></div>
+
+<div class="step"><span class="step-number">14</span> Filter logs by <strong>ERROR</strong> level to find critical issues. Use the <strong>Service</strong> filter to isolate logs from a specific microservice during incident investigation.</div>
+
+<h3>7.6 System Configuration</h3>
+<p>Configure gateway routing, service endpoints, rate limits, and notification channels.</p>
+<div class="screenshot"><img src="e2e/screenshots/27-devops-settings.png" alt="DevOps Settings"><div class="screenshot-label">Screenshot: 27-devops-settings.png — System configuration panel</div></div>
+
+<!-- ═══════════════ 8. MOBILE ═══════════════ -->
+<h2 id="mobile">8. Mobile & Tablet Experience</h2>
+<p>The Observability Engine is fully responsive and works on mobile phones and tablets for on-the-go monitoring.</p>
+
+<h3>8.1 Mobile Views (iPhone 12 — 390px)</h3>
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+<div class="screenshot"><img src="e2e/screenshots/28-mobile-landing.png" alt="Mobile Landing"><div class="screenshot-label">Mobile Landing</div></div>
+<div class="screenshot"><img src="e2e/screenshots/29-mobile-login.png" alt="Mobile Login"><div class="screenshot-label">Mobile Login</div></div>
+<div class="screenshot"><img src="e2e/screenshots/30-mobile-dashboard.png" alt="Mobile Dashboard"><div class="screenshot-label">Mobile Dashboard</div></div>
+<div class="screenshot"><img src="e2e/screenshots/31-mobile-orders.png" alt="Mobile Orders"><div class="screenshot-label">Mobile Orders</div></div>
+</div>
+
+<h3>8.2 Tablet View (iPad Mini — 768px)</h3>
+<div class="screenshot"><img src="e2e/screenshots/32-tablet-dashboard.png" alt="Tablet Dashboard"><div class="screenshot-label">Screenshot: 32-tablet-dashboard.png — Tablet responsive layout with collapsible sidebar</div></div>
+
+<div class="step"><span class="step-number">15</span> On mobile, tap the <strong>hamburger menu (☰)</strong> to open the sidebar navigation. The sidebar slides in as an overlay and can be dismissed by tapping outside.</div>
+
+<!-- ═══════════════ 9. ARCHITECTURE ═══════════════ -->
+<h2 id="architecture">9. System Architecture</h2>
+
+<div style="background:#0a0e13; padding:20px; margin:20px 0; border:1px solid rgba(173,198,255,0.06); overflow-x:auto;">
+<div style="font-size:11px; font-weight:700; color:#8c909f; text-transform:uppercase; letter-spacing:3px; text-align:center; margin-bottom:14px; font-family:Inter;">System Architecture — Data Flow</div>
+<svg width="800" height="260" viewBox="0 0 800 260" fill="none">
+  <defs>
+    <marker id="ax" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#adc6ff"/></marker>
+    <marker id="axr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#ffb3ad"/></marker>
+    <marker id="axg" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#4edea3"/></marker>
+  </defs>
+
+  <!-- Frontend -->
+  <rect x="20" y="10" width="140" height="44" rx="2" fill="#181c21" stroke="#4edea3" stroke-width="1.5"/>
+  <text x="90" y="30" text-anchor="middle" fill="#4edea3" font-size="11" font-weight="700" font-family="Inter">FRONTEND</text>
+  <text x="90" y="44" text-anchor="middle" fill="#8c909f" font-size="9" font-family="JetBrains Mono">Next.js :3006</text>
+  <line x1="160" y1="32" x2="200" y2="32" stroke="#adc6ff" stroke-width="1.5" marker-end="url(#ax)"/>
+
+  <!-- Gateway -->
+  <rect x="200" y="10" width="180" height="44" rx="2" fill="#0a0e13" stroke="#4d8eff" stroke-width="2"/>
+  <text x="290" y="30" text-anchor="middle" fill="#4d8eff" font-size="12" font-weight="800" font-family="Inter">API GATEWAY</text>
+  <text x="290" y="44" text-anchor="middle" fill="#8c909f" font-size="9" font-family="JetBrains Mono">:8080 · JWT · Rate Limit</text>
+
+  <!-- Services -->
+  <line x1="240" y1="54" x2="80" y2="90" stroke="#adc6ff" stroke-width="1" marker-end="url(#ax)"/>
+  <line x1="270" y1="54" x2="230" y2="90" stroke="#adc6ff" stroke-width="1" marker-end="url(#ax)"/>
+  <line x1="310" y1="54" x2="380" y2="90" stroke="#adc6ff" stroke-width="1" marker-end="url(#ax)"/>
+  <line x1="340" y1="54" x2="530" y2="90" stroke="#adc6ff" stroke-width="1" marker-end="url(#ax)"/>
+
+  <rect x="20" y="90" width="120" height="40" rx="2" fill="#181c21" stroke="#adc6ff" stroke-width="1"/>
+  <text x="80" y="114" text-anchor="middle" fill="#e0e2ea" font-size="10" font-weight="600" font-family="Inter">User :8001</text>
+
+  <rect x="160" y="90" width="120" height="40" rx="2" fill="#181c21" stroke="#adc6ff" stroke-width="1"/>
+  <text x="220" y="114" text-anchor="middle" fill="#e0e2ea" font-size="10" font-weight="600" font-family="Inter">Product :8002</text>
+
+  <rect x="310" y="90" width="140" height="40" rx="2" fill="#181c21" stroke="#4d8eff" stroke-width="2"/>
+  <text x="380" y="114" text-anchor="middle" fill="#4d8eff" font-size="10" font-weight="700" font-family="Inter">Order :8003 ★</text>
+
+  <rect x="470" y="90" width="120" height="40" rx="2" fill="#181c21" stroke="#adc6ff" stroke-width="1"/>
+  <text x="530" y="114" text-anchor="middle" fill="#e0e2ea" font-size="10" font-weight="600" font-family="Inter">Payment :8004</text>
+
+  <!-- Arrow down to RabbitMQ -->
+  <line x1="80" y1="130" x2="80" y2="160" stroke="#8c909f" stroke-width="1" marker-end="url(#ax)"/>
+  <line x1="220" y1="130" x2="220" y2="160" stroke="#8c909f" stroke-width="1" marker-end="url(#ax)"/>
+  <line x1="380" y1="130" x2="380" y2="160" stroke="#8c909f" stroke-width="1" marker-end="url(#ax)"/>
+  <line x1="530" y1="130" x2="530" y2="160" stroke="#8c909f" stroke-width="1" marker-end="url(#ax)"/>
+
+  <!-- RabbitMQ -->
+  <rect x="40" y="160" width="550" height="44" rx="2" fill="#0a0e13" stroke="#ffb3ad" stroke-width="2"/>
+  <text x="315" y="180" text-anchor="middle" fill="#ffb3ad" font-size="12" font-weight="800" font-family="Inter">RABBITMQ — ecommerce.events</text>
+  <text x="315" y="196" text-anchor="middle" fill="#8c909f" font-size="9" font-family="JetBrains Mono">ORDER_EVENTS · PAYMENT_EVENTS · NOTIFICATION · DLQ</text>
+
+  <!-- Infrastructure -->
+  <line x1="315" y1="204" x2="315" y2="230" stroke="#4edea3" stroke-width="1" marker-end="url(#axg)"/>
+
+  <rect x="40" y="230" width="120" height="26" rx="2" fill="#181c21" stroke="#424754" stroke-width="1"/>
+  <text x="100" y="247" text-anchor="middle" fill="#8c909f" font-size="9" font-family="JetBrains Mono">Notif :8005</text>
+
+  <rect x="200" y="230" width="120" height="26" rx="2" fill="#181c21" stroke="#424754" stroke-width="1"/>
+  <text x="260" y="247" text-anchor="middle" fill="#adc6ff" font-size="9" font-family="JetBrains Mono">Redis :6379</text>
+
+  <rect x="360" y="230" width="120" height="26" rx="2" fill="#181c21" stroke="#424754" stroke-width="1"/>
+  <text x="420" y="247" text-anchor="middle" fill="#4edea3" font-size="9" font-family="JetBrains Mono">Prometheus</text>
+
+  <!-- Claude AI -->
+  <rect x="640" y="10" width="140" height="100" rx="2" fill="#181c21" stroke="#adc6ff" stroke-width="1" stroke-dasharray="4"/>
+  <text x="710" y="35" text-anchor="middle" fill="#adc6ff" font-size="11" font-weight="700" font-family="Inter">OBSERVABILITY</text>
+  <text x="710" y="50" text-anchor="middle" fill="#adc6ff" font-size="11" font-weight="700" font-family="Inter">ENGINE UI</text>
+  <text x="710" y="70" text-anchor="middle" fill="#8c909f" font-size="8" font-family="JetBrains Mono">Dashboard</text>
+  <text x="710" y="82" text-anchor="middle" fill="#8c909f" font-size="8" font-family="JetBrains Mono">Saga Tracker</text>
+  <text x="710" y="94" text-anchor="middle" fill="#8c909f" font-size="8" font-family="JetBrains Mono">Event Monitor</text>
+  <line x1="380" y1="32" x2="640" y2="50" stroke="#adc6ff" stroke-width="1" stroke-dasharray="4" marker-end="url(#ax)"/>
+</svg>
+</div>
+
+<h3>Microservices</h3>
+<table>
+<tr><th>Service</th><th>Port</th><th>Database</th><th>Responsibility</th></tr>
+<tr><td>API Gateway</td><td>8080</td><td>—</td><td>JWT auth, rate limiting, request routing</td></tr>
+<tr><td>User Service</td><td>8001</td><td>PostgreSQL :5433</td><td>Registration, authentication, profiles</td></tr>
+<tr><td>Product Service</td><td>8002</td><td>PostgreSQL :5434</td><td>Product CRUD, stock management, Redis cache</td></tr>
+<tr><td>Order Service</td><td>8003</td><td>PostgreSQL :5435</td><td>Order management, Saga orchestrator</td></tr>
+<tr><td>Payment Service</td><td>8004</td><td>PostgreSQL :5436</td><td>Payment processing, idempotency</td></tr>
+<tr><td>Notification</td><td>8005</td><td>—</td><td>Email/push notifications</td></tr>
+</table>
+
+<h3>Event Flow</h3>
+<p>All services communicate via RabbitMQ using the <code>ecommerce.events</code> topic exchange. The Order Service acts as the Saga Orchestrator, coordinating distributed transactions across services.</p>
+
+<pre style="background:#0a0e13; padding:16px; border-radius:4px; font-family:'JetBrains Mono',monospace; font-size:0.8rem; color:#c2c6d6; overflow-x:auto; margin:16px 0;">
+Customer → API Gateway → Order Service (Saga Start)
+                              ↓
+                    Product Service (Reserve Stock)
+                              ↓
+                    Payment Service (Process Payment)
+                              ↓
+                    Notification Service (Send Confirmation)
+                              ↓
+                         Saga Complete ✓
+
+On Failure → Compensating Transactions:
+  Payment Failed → Release Stock → Cancel Order → Notify Customer
+</pre>
+
+<!-- ═══════════════ 10. UML — USER JOURNEY FLOWS (HTML) ═══════════════ -->
+<h2 id="uml">10. User Journey Flows</h2>
+<p>Visual step-by-step flows for each role. Read left-to-right to see the complete journey — every page, every action, every capability.</p>
+
+<style>
+  .flow { margin: 24px 0; overflow-x: auto; }
+  .flow-row { display: flex; align-items: flex-start; gap: 0; min-width: max-content; padding: 8px 0; }
+  .flow-node { background: var(--surface); border: 1px solid #262a30; border-radius: 4px; padding: 12px 16px; min-width: 160px; max-width: 200px; position: relative; flex-shrink: 0; }
+  .flow-node-start { background: linear-gradient(135deg, #0a0e13 0%, #181c21 100%); border: 2px solid var(--primary); text-align: center; }
+  .flow-node h5 { font-size: 0.8rem; font-weight: 600; color: var(--text); margin: 0 0 6px 0; }
+  .flow-node .page-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: var(--primary); background: rgba(77,142,255,0.1); padding: 1px 6px; border-radius: 2px; display: inline-block; margin-bottom: 6px; }
+  .flow-node ul { list-style: none; padding: 0; margin: 0; }
+  .flow-node li { font-size: 0.7rem; color: var(--text-dim); padding: 2px 0 2px 14px; position: relative; }
+  .flow-node li::before { content: "→"; position: absolute; left: 0; color: var(--secondary); font-weight: 700; }
+  .flow-arrow { display: flex; align-items: center; justify-content: center; width: 40px; flex-shrink: 0; color: #424754; font-size: 1.2rem; padding-top: 12px; }
+  .flow-arrow::after { content: "▶"; }
+  .flow-branch { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+  .flow-vline { width: 2px; height: 20px; background: #424754; margin: 0 auto; }
+  .flow-label { text-align: center; font-size: 0.6rem; color: #8c909f; text-transform: uppercase; letter-spacing: 0.08em; padding: 4px 0; }
+  .role-flow { background: #0a0e13; border-radius: 4px; padding: 20px; margin: 20px 0; border-left: 3px solid; }
+  .role-flow-customer { border-color: #ffb3ad; }
+  .role-flow-seller { border-color: #4edea3; }
+  .role-flow-admin { border-color: #4d8eff; }
+  .role-flow-devops { border-color: #adc6ff; }
+  .role-flow > h4 { margin-top: 0; }
+  .flow-end { background: var(--surface); border: 2px dashed #424754; border-radius: 4px; padding: 8px 14px; min-width: 100px; text-align: center; flex-shrink: 0; }
+  .flow-end span { font-size: 0.7rem; color: #8c909f; }
+  .saga-step { display: flex; align-items: stretch; gap: 0; margin: 16px 0; overflow-x: auto; min-width: max-content; }
+  .saga-node { padding: 10px 14px; min-width: 130px; border-radius: 4px; text-align: center; flex-shrink: 0; }
+  .saga-node h6 { font-size: 0.7rem; font-weight: 600; margin: 0 0 4px; }
+  .saga-node p { font-size: 0.6rem; margin: 0; opacity: 0.7; }
+  .saga-ok { background: rgba(78,222,163,0.1); border: 1px solid rgba(78,222,163,0.3); color: #4edea3; }
+  .saga-fail { background: rgba(255,180,171,0.1); border: 1px solid rgba(255,180,171,0.3); color: #ffb4ab; }
+  .saga-process { background: rgba(77,142,255,0.1); border: 1px solid rgba(77,142,255,0.3); color: #4d8eff; }
+  .saga-arrow { display: flex; align-items: center; width: 32px; justify-content: center; color: #424754; flex-shrink: 0; }
+  .saga-arrow::after { content: "→"; font-size: 1rem; }
+</style>
+
+<!-- ─── 10.1 CUSTOMER JOURNEY ─── -->
+<div class="role-flow role-flow-customer">
+<h4>🛒 Customer Journey</h4>
+<p style="font-size:0.8rem; color:var(--text-dim); margin-bottom:16px;">3 pages · Track orders and view transaction status</p>
+
+<div class="flow">
+<div class="flow-row">
+  <div class="flow-node flow-node-start">
+    <h5>🔐 Login</h5>
+    <div class="page-tag">/login</div>
+    <ul>
+      <li>Enter email & password</li>
+      <li>Receive JWT token</li>
+      <li>Redirected to dashboard</li>
+    </ul>
+  </div>
+  <div class="flow-arrow"></div>
+  <div class="flow-node">
+    <h5>📊 System Overview</h5>
+    <div class="page-tag">/overview</div>
+    <ul>
+      <li>View total request rate</li>
+      <li>View order throughput</li>
+      <li>View error rate %</li>
+      <li>View avg latency</li>
+      <li>See service health status</li>
+      <li>Watch live event stream</li>
+    </ul>
+  </div>
+  <div class="flow-arrow"></div>
+  <div class="flow-node">
+    <h5>🛒 My Orders</h5>
+    <div class="page-tag">/orders</div>
+    <ul>
+      <li>View all my orders</li>
+      <li>See order status badges</li>
+      <li>See payment status</li>
+      <li>See saga health dots</li>
+      <li>Filter by status</li>
+      <li>Click order → detail</li>
+    </ul>
+  </div>
+  <div class="flow-arrow"></div>
+  <div class="flow-node" style="border-color:#ffb3ad">
+    <h5>🔍 Order Detail</h5>
+    <div class="page-tag">/orders/:id</div>
+    <ul>
+      <li>View saga pipeline diagram</li>
+      <li>See each step status</li>
+      <li>See trace events timeline</li>
+      <li>See failure reason (if any)</li>
+      <li>See compensation flow</li>
+    </ul>
+  </div>
+  <div class="flow-arrow"></div>
+  <div class="flow-end"><span>END</span></div>
+</div>
+</div>
+</div>
+
+<!-- ─── 10.2 SELLER JOURNEY ─── -->
+<div class="role-flow role-flow-seller">
+<h4>🏪 Seller Journey</h4>
+<p style="font-size:0.8rem; color:var(--text-dim); margin-bottom:16px;">4 pages · Monitor orders, trace transactions, view event queues</p>
+
+<div class="flow">
+<div class="flow-row">
+  <div class="flow-node flow-node-start">
+    <h5>🔐 Login</h5>
+    <div class="page-tag">/login</div>
+    <ul>
+      <li>Enter seller credentials</li>
+      <li>Role: seller</li>
+    </ul>
+  </div>
+  <div class="flow-arrow"></div>
+  <div class="flow-node">
+    <h5>📊 System Overview</h5>
+    <div class="page-tag">/overview</div>
+    <ul>
+      <li>View request/order stats</li>
+      <li>Monitor service health</li>
+      <li>Watch live event stream</li>
+      <li>Check regional traffic</li>
+    </ul>
+  </div>
+  <div class="flow-arrow"></div>
+  <div class="flow-node">
+    <h5>🛒 Order Monitor</h5>
+    <div class="page-tag">/orders</div>
+    <ul>
+      <li>View all orders in system</li>
+      <li>Filter: COMPLETED / FAILED</li>
+      <li>Filter: PROCESSING / PENDING</li>
+      <li>View saga health indicators</li>
+      <li>Export order traces</li>
+      <li>Click order → saga detail</li>
+    </ul>
+  </div>
+  <div class="flow-arrow"></div>
+  <div class="flow-node" style="border-color:#4edea3">
+    <h5>🔍 Saga Detail</h5>
+    <div class="page-tag">/orders/:id</div>
+    <ul>
+      <li>Visual saga pipeline</li>
+      <li>Trace event timeline</li>
+      <li>Identify failure point</li>
+      <li>View compensation flow</li>
+      <li>Save trace as JSON</li>
+    </ul>
+  </div>
+</div>
+</div>
+
+<div class="flow" style="margin-top:8px">
+<div class="flow-row">
+  <div style="width:200px; flex-shrink:0"></div>
+  <div class="flow-arrow" style="transform:rotate(90deg); width:40px; height:24px; margin:0 0 0 80px"></div>
+</div>
+<div class="flow-row">
+  <div style="width:32px; flex-shrink:0"></div>
+  <div class="flow-node">
+    <h5>📡 Event Broker</h5>
+    <div class="page-tag">/events</div>
+    <ul>
+      <li>View ORDER_EVENTS queue stats</li>
+      <li>View PAYMENT_EVENTS queue</li>
+      <li>View NOTIFICATION queue</li>
+      <li>Check queue depth & consumers</li>
+      <li>View DLQ failed messages</li>
+      <li>Preview message JSON payload</li>
+      <li>View message trace timeline</li>
+    </ul>
+  </div>
+  <div class="flow-arrow"></div>
+  <div class="flow-end"><span>END</span></div>
+</div>
+</div>
+</div>
+
+<!-- ─── 10.3 ADMIN JOURNEY ─── -->
+<div class="role-flow role-flow-admin">
+<h4>👑 Admin Journey</h4>
+<p style="font-size:0.8rem; color:var(--text-dim); margin-bottom:16px;">9 pages · Full system access — monitoring, debugging, configuration</p>
+
+<div class="flow">
+<div class="flow-row">
+  <div class="flow-node flow-node-start">
+    <h5>🔐 Login</h5>
+    <div class="page-tag">/login</div>
+    <ul><li>Admin credentials</li><li>Role: admin</li></ul>
+  </div>
+  <div class="flow-arrow"></div>
+  <div class="flow-node">
+    <h5>📊 System Overview</h5>
+    <div class="page-tag">/overview</div>
+    <ul>
+      <li>View all 4 KPI stats</li>
+      <li>Monitor 4 core services</li>
+      <li>Watch live event stream</li>
+      <li>View global traffic map</li>
+    </ul>
+  </div>
+  <div class="flow-arrow"></div>
+  <div class="flow-node">
+    <h5>🖥️ Service Registry</h5>
+    <div class="page-tag">/services</div>
+    <ul>
+      <li>View 9 service cards</li>
+      <li>Check uptime %</li>
+      <li>Check response time</li>
+      <li>Check error rate</li>
+      <li>Check endpoint count</li>
+      <li>Identify degraded services</li>
+    </ul>
+  </div>
+  <div class="flow-arrow"></div>
+  <div class="flow-node">
+    <h5>🛒 Order Saga Monitor</h5>
+    <div class="page-tag">/orders</div>
+    <ul>
+      <li>View full order table</li>
+      <li>Filter by service/status</li>
+      <li>View performance heatmap</li>
+      <li>View anomaly detection</li>
+      <li>Export traces</li>
+      <li>Click → saga detail</li>
+    </ul>
+  </div>
+</div>
+</div>
+
+<div class="flow" style="margin-top:8px">
+<div class="flow-row">
+  <div class="flow-node">
+    <h5>📡 Event Broker</h5>
+    <div class="page-tag">/events</div>
+    <ul>
+      <li>Monitor 3 queue stats</li>
+      <li>View DLQ entries</li>
+      <li>Retry failed messages</li>
+      <li>Inspect JSON payloads</li>
+      <li>Copy/export payloads</li>
+      <li>View trace timeline</li>
+    </ul>
+  </div>
+  <div class="flow-arrow"></div>
+  <div class="flow-node" style="border-color:#ffb4ab">
+    <h5>⚠️ Failure Log</h5>
+    <div class="page-tag">/failures</div>
+    <ul>
+      <li>View failure table</li>
+      <li>See error count per service</li>
+      <li>See severity badges</li>
+      <li>Monitor circuit breakers</li>
+      <li>Check CLOSED/HALF-OPEN/OPEN</li>
+      <li>Identify cascading failures</li>
+    </ul>
+  </div>
+  <div class="flow-arrow"></div>
+  <div class="flow-node">
+    <h5>📈 Metrics</h5>
+    <div class="page-tag">/metrics</div>
+    <ul>
+      <li>View request rate chart</li>
+      <li>View latency p50/p95/p99</li>
+      <li>View error rate trend</li>
+      <li>View queue depth chart</li>
+      <li>Compare time ranges</li>
+    </ul>
+  </div>
+  <div class="flow-arrow"></div>
+  <div class="flow-node">
+    <h5>📋 System Logs</h5>
+    <div class="page-tag">/logs</div>
+    <ul>
+      <li>Filter by service name</li>
+      <li>Filter by level: INFO/WARN/ERROR</li>
+      <li>Search log content</li>
+      <li>View JSON metadata</li>
+      <li>Correlate with trace IDs</li>
+    </ul>
+  </div>
+  <div class="flow-arrow"></div>
+  <div class="flow-node">
+    <h5>⚙️ Settings</h5>
+    <div class="page-tag">/settings</div>
+    <ul>
+      <li>Configure gateway URL</li>
+      <li>Set service endpoints</li>
+      <li>Toggle notifications</li>
+      <li>Set alert thresholds</li>
+      <li>Manage user profile</li>
+    </ul>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- ─── 10.4 DEVOPS JOURNEY ─── -->
+<div class="role-flow role-flow-devops">
+<h4>⚙️ DevOps Operator Journey</h4>
+<p style="font-size:0.8rem; color:var(--text-dim); margin-bottom:16px;">Infrastructure-focused path · Same access as Admin, different priorities</p>
+
+<div class="flow">
+<div class="flow-row">
+  <div class="flow-node flow-node-start">
+    <h5>🔐 Login</h5>
+    <div class="page-tag">/login</div>
+    <ul><li>DevOps credentials</li><li>Role: admin</li></ul>
+  </div>
+  <div class="flow-arrow"></div>
+  <div class="flow-node" style="border-color:#adc6ff">
+    <h5>🖥️ Service Health</h5>
+    <div class="page-tag">/services</div>
+    <ul>
+      <li>Check all 9 services UP</li>
+      <li>Spot degraded services</li>
+      <li>Check response times</li>
+      <li>Check error rates</li>
+      <li>Verify endpoint health</li>
+    </ul>
+  </div>
+  <div class="flow-arrow"></div>
+  <div class="flow-node" style="border-color:#ffb4ab">
+    <h5>⚠️ Failures + Breakers</h5>
+    <div class="page-tag">/failures</div>
+    <ul>
+      <li>Review failure patterns</li>
+      <li>Check circuit breaker states</li>
+      <li>CLOSED = normal</li>
+      <li>HALF-OPEN = recovering</li>
+      <li>OPEN = service down</li>
+      <li>Plan remediation</li>
+    </ul>
+  </div>
+  <div class="flow-arrow"></div>
+  <div class="flow-node">
+    <h5>📡 Queue Health</h5>
+    <div class="page-tag">/events</div>
+    <ul>
+      <li>Check queue depths</li>
+      <li>Check consumer counts</li>
+      <li>Investigate DLQ backlog</li>
+      <li>Retry or escalate DLQ</li>
+      <li>Trace message flow</li>
+    </ul>
+  </div>
+</div>
+</div>
+
+<div class="flow" style="margin-top:8px">
+<div class="flow-row">
+  <div style="width:32px; flex-shrink:0"></div>
+  <div class="flow-node" style="border-color:#adc6ff">
+    <h5>📈 Prometheus Metrics</h5>
+    <div class="page-tag">/metrics</div>
+    <ul>
+      <li>Check request rate trends</li>
+      <li>Check p99 latency (&lt;2s?)</li>
+      <li>Compare p50 vs p99 spread</li>
+      <li>Monitor error rate trend</li>
+      <li>Check queue depth growth</li>
+      <li>Capacity planning data</li>
+    </ul>
+  </div>
+  <div class="flow-arrow"></div>
+  <div class="flow-node">
+    <h5>📋 Production Logs</h5>
+    <div class="page-tag">/logs</div>
+    <ul>
+      <li>Filter ERROR level only</li>
+      <li>Filter by failing service</li>
+      <li>Find root cause in stack</li>
+      <li>Correlate with trace IDs</li>
+      <li>Document incident</li>
+    </ul>
+  </div>
+  <div class="flow-arrow"></div>
+  <div class="flow-node">
+    <h5>⚙️ Configuration</h5>
+    <div class="page-tag">/settings</div>
+    <ul>
+      <li>Update service endpoints</li>
+      <li>Adjust rate limits</li>
+      <li>Set alert thresholds</li>
+      <li>Configure notifications</li>
+    </ul>
+  </div>
+  <div class="flow-arrow"></div>
+  <div class="flow-end"><span>INCIDENT<br>RESOLVED</span></div>
+</div>
+</div>
+</div>
+
+<!-- ─── 10.5 SAGA PIPELINE FLOW ─── -->
+<h3>10.5 Order Saga Pipeline — Transaction Flow</h3>
+<p>Visual representation of a distributed order transaction through all microservices.</p>
+
+<h4 style="color:#4edea3">Happy Path (Success)</h4>
+<div class="flow">
+<div class="saga-step">
+  <div class="saga-node saga-ok"><h6>Order Created</h6><p>Order Service</p></div>
+  <div class="saga-arrow"></div>
+  <div class="saga-node saga-ok"><h6>Stock Reserved</h6><p>Product Service</p></div>
+  <div class="saga-arrow"></div>
+  <div class="saga-node saga-ok"><h6>Payment OK</h6><p>Payment Service</p></div>
+  <div class="saga-arrow"></div>
+  <div class="saga-node saga-ok"><h6>Notification Sent</h6><p>Notification Svc</p></div>
+  <div class="saga-arrow"></div>
+  <div class="saga-node saga-ok" style="border-color:#4edea3; border-width:2px"><h6>✓ SAGA COMPLETE</h6><p>All steps passed</p></div>
+</div>
+</div>
+
+<h4 style="color:#ffb4ab">Failure Path (Compensation)</h4>
+<div class="flow">
+<div class="saga-step">
+  <div class="saga-node saga-ok"><h6>Order Created</h6><p>Order Service</p></div>
+  <div class="saga-arrow"></div>
+  <div class="saga-node saga-ok"><h6>Stock Reserved</h6><p>Product Service</p></div>
+  <div class="saga-arrow"></div>
+  <div class="saga-node saga-fail"><h6>❌ Payment Failed</h6><p>Insufficient funds</p></div>
+  <div class="saga-arrow" style="color:#ffb4ab"></div>
+  <div class="saga-node saga-fail"><h6>↩ Release Stock</h6><p>Compensating txn</p></div>
+  <div class="saga-arrow" style="color:#ffb4ab"></div>
+  <div class="saga-node saga-fail"><h6>↩ Cancel Order</h6><p>Compensating txn</p></div>
+  <div class="saga-arrow" style="color:#ffb4ab"></div>
+  <div class="saga-node saga-fail" style="border-width:2px"><h6>→ DLQ</h6><p>For manual retry</p></div>
+</div>
+</div>
+
+<!-- ─── 10.6 COMPONENT ARCHITECTURE ─── -->
+<h3>10.6 System Architecture — Component Flow</h3>
+<p>How the frontend connects to backend services through the event-driven pipeline.</p>
+
+<div style="background:#0a0e13; border-radius:4px; padding:24px; margin:16px 0; overflow-x:auto;">
+<div style="display:flex; flex-direction:column; gap:20px; min-width:700px;">
+
+  <!-- Layer 1: Frontend + Gateway -->
+  <div style="display:flex; gap:16px; align-items:center;">
+    <div style="background:rgba(78,222,163,0.08); border:1px solid rgba(78,222,163,0.2); border-radius:4px; padding:12px 20px; text-align:center; min-width:120px;">
+      <div style="font-size:0.75rem; font-weight:600; color:#4edea3;">Frontend</div>
+      <div style="font-size:0.6rem; color:#8c909f; font-family:'JetBrains Mono',monospace;">Next.js :3006</div>
+    </div>
+    <div style="color:#424754; font-size:0.8rem;">→ HTTP →</div>
+    <div style="background:rgba(77,142,255,0.08); border:1px solid rgba(77,142,255,0.2); border-radius:4px; padding:12px 20px; flex:1;">
+      <div style="font-size:0.75rem; font-weight:600; color:#4d8eff;">API Gateway :8080</div>
+      <div style="display:flex; gap:12px; margin-top:6px; flex-wrap:wrap;">
+        <span style="font-size:0.6rem; background:rgba(77,142,255,0.1); color:#adc6ff; padding:2px 8px; border-radius:2px;">JWT Auth</span>
+        <span style="font-size:0.6rem; background:rgba(77,142,255,0.1); color:#adc6ff; padding:2px 8px; border-radius:2px;">Rate Limit</span>
+        <span style="font-size:0.6rem; background:rgba(77,142,255,0.1); color:#adc6ff; padding:2px 8px; border-radius:2px;">Routing</span>
+        <span style="font-size:0.6rem; background:rgba(77,142,255,0.1); color:#adc6ff; padding:2px 8px; border-radius:2px;">CORS</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Layer 2: Microservices -->
+  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <div style="background:var(--surface); border:1px solid #262a30; border-radius:4px; padding:10px 14px; flex:1; min-width:130px;">
+      <div style="font-size:0.7rem; font-weight:600; color:#e0e2ea;">User Service</div>
+      <div style="font-size:0.6rem; color:#8c909f; font-family:'JetBrains Mono',monospace;">:8001 · PG :5433</div>
+      <div style="font-size:0.6rem; color:#c2c6d6; margin-top:4px;">Auth · Profiles</div>
+    </div>
+    <div style="background:var(--surface); border:1px solid #262a30; border-radius:4px; padding:10px 14px; flex:1; min-width:130px;">
+      <div style="font-size:0.7rem; font-weight:600; color:#e0e2ea;">Product Service</div>
+      <div style="font-size:0.6rem; color:#8c909f; font-family:'JetBrains Mono',monospace;">:8002 · PG :5434</div>
+      <div style="font-size:0.6rem; color:#c2c6d6; margin-top:4px;">CRUD · Stock · Cache</div>
+    </div>
+    <div style="background:var(--surface); border:1px solid #262a30; border-radius:4px; padding:10px 14px; flex:1; min-width:130px; border-top:2px solid #4d8eff;">
+      <div style="font-size:0.7rem; font-weight:600; color:#4d8eff;">Order Service ★</div>
+      <div style="font-size:0.6rem; color:#8c909f; font-family:'JetBrains Mono',monospace;">:8003 · PG :5435</div>
+      <div style="font-size:0.6rem; color:#c2c6d6; margin-top:4px;">Saga Orchestrator</div>
+    </div>
+    <div style="background:var(--surface); border:1px solid #262a30; border-radius:4px; padding:10px 14px; flex:1; min-width:130px;">
+      <div style="font-size:0.7rem; font-weight:600; color:#e0e2ea;">Payment Service</div>
+      <div style="font-size:0.6rem; color:#8c909f; font-family:'JetBrains Mono',monospace;">:8004 · PG :5436</div>
+      <div style="font-size:0.6rem; color:#c2c6d6; margin-top:4px;">Pay · Idempotency</div>
+    </div>
+    <div style="background:var(--surface); border:1px solid #262a30; border-radius:4px; padding:10px 14px; flex:1; min-width:130px;">
+      <div style="font-size:0.7rem; font-weight:600; color:#e0e2ea;">Notification Svc</div>
+      <div style="font-size:0.6rem; color:#8c909f; font-family:'JetBrains Mono',monospace;">:8005</div>
+      <div style="font-size:0.6rem; color:#c2c6d6; margin-top:4px;">Email · Push</div>
+    </div>
+  </div>
+
+  <!-- Layer 3: Message Broker -->
+  <div style="text-align:center; color:#424754; font-size:0.7rem;">▼ publish / consume via AMQP ▼</div>
+  <div style="background:rgba(255,179,173,0.05); border:1px solid rgba(255,179,173,0.15); border-radius:4px; padding:14px 20px;">
+    <div style="font-size:0.75rem; font-weight:600; color:#ffb3ad; margin-bottom:8px;">RabbitMQ :5672 — Exchange: ecommerce.events (topic)</div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <span style="font-size:0.6rem; background:rgba(255,179,173,0.08); color:#ffb3ad; padding:4px 10px; border-radius:2px; border:1px solid rgba(255,179,173,0.15);">ORDER_EVENTS queue</span>
+      <span style="font-size:0.6rem; background:rgba(255,179,173,0.08); color:#ffb3ad; padding:4px 10px; border-radius:2px; border:1px solid rgba(255,179,173,0.15);">PAYMENT_EVENTS queue</span>
+      <span style="font-size:0.6rem; background:rgba(255,179,173,0.08); color:#ffb3ad; padding:4px 10px; border-radius:2px; border:1px solid rgba(255,179,173,0.15);">NOTIFICATION_EVENTS queue</span>
+      <span style="font-size:0.6rem; background:rgba(255,180,171,0.12); color:#ffb4ab; padding:4px 10px; border-radius:2px; border:1px solid rgba(255,180,171,0.25); font-weight:600;">Dead Letter Queue (DLQ)</span>
+    </div>
+  </div>
+
+  <!-- Layer 4: Infrastructure -->
+  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <div style="background:var(--surface); border:1px solid #262a30; border-radius:4px; padding:10px 14px; flex:1; min-width:150px;">
+      <div style="font-size:0.7rem; font-weight:600; color:#adc6ff;">Redis :6379</div>
+      <div style="font-size:0.6rem; color:#c2c6d6; margin-top:4px;">Cache · Sessions · Rate limits</div>
+    </div>
+    <div style="background:var(--surface); border:1px solid #262a30; border-radius:4px; padding:10px 14px; flex:1; min-width:150px;">
+      <div style="font-size:0.7rem; font-weight:600; color:#4edea3;">Prometheus :9090</div>
+      <div style="font-size:0.6rem; color:#c2c6d6; margin-top:4px;">Metrics collection · Alerting</div>
+    </div>
+    <div style="background:var(--surface); border:1px solid #262a30; border-radius:4px; padding:10px 14px; flex:1; min-width:150px;">
+      <div style="font-size:0.7rem; font-weight:600; color:#4edea3;">Grafana :3000</div>
+      <div style="font-size:0.6rem; color:#c2c6d6; margin-top:4px;">Dashboards · Visualization</div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<hr>
+<p style="text-align:center; color:#8c909f; font-size:0.8rem; margin-top:40px;">
+  Observability Engine — Event-Driven E-Commerce Platform<br>
+  User Manual v1.3 · Generated March 29, 2026<br>
+  32 screenshots · 4 user role journeys · 15 guided steps · 5 section flows + 6 journey diagrams<br>
+  <span style="color:#4edea3;">kan.bn board: http://localhost:3000/boards/0oxq4wgli20e</span>
+</p>
+
+</div>
+</body>
+</html>

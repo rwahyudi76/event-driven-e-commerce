@@ -1,0 +1,89 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-background text-on-surface font-sans;
+  }
+
+  ::selection {
+    background-color: rgba(77, 142, 255, 0.3);
+    color: #d8e2ff;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #101419;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #31353b;
+    border-radius: 0.125rem;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #424754;
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: #101419;
+  }
+}
+
+@layer components {
+  .technical-grid {
+    background-image: radial-gradient(
+      circle,
+      rgba(140, 144, 159, 0.12) 1px,
+      transparent 1px
+    );
+    background-size: 24px 24px;
+  }
+
+  .glass {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    background-color: rgba(54, 57, 63, 0.6);
+  }
+
+  .status-dot {
+    @apply inline-block w-2 h-2 rounded-full;
+  }
+
+  .status-dot-healthy {
+    @apply status-dot bg-secondary;
+    box-shadow: 0 0 6px rgba(78, 222, 163, 0.4);
+  }
+
+  .status-dot-warning {
+    @apply status-dot bg-tertiary;
+    box-shadow: 0 0 6px rgba(255, 179, 173, 0.4);
+  }
+
+  .status-dot-error {
+    @apply status-dot bg-error;
+    box-shadow: 0 0 6px rgba(255, 180, 171, 0.5);
+  }
+
+  .status-dot-inactive {
+    @apply status-dot bg-outline;
+  }
+}
+
+@layer utilities {
+  .text-gradient-brand {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(135deg, #adc6ff, #4edea3);
+  }
+}

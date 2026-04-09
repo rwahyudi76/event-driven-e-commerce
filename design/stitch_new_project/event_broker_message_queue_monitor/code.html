@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>OBSERVABILITY ENGINE - Event Broker</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-secondary-fixed-variant": "#005236",
+              "surface": "#101419",
+              "on-primary-container": "#00285d",
+              "surface-container-highest": "#31353b",
+              "secondary": "#4edea3",
+              "secondary-fixed-dim": "#4edea3",
+              "on-surface-variant": "#c2c6d6",
+              "inverse-primary": "#005ac2",
+              "tertiary-container": "#ff5451",
+              "surface-bright": "#36393f",
+              "surface-dim": "#101419",
+              "on-tertiary": "#68000a",
+              "on-tertiary-container": "#5c0008",
+              "on-background": "#e0e2ea",
+              "on-primary": "#002e6a",
+              "tertiary": "#ffb3ad",
+              "surface-container-high": "#262a30",
+              "inverse-surface": "#e0e2ea",
+              "primary": "#adc6ff",
+              "on-secondary": "#003824",
+              "error-container": "#93000a",
+              "on-error": "#690005",
+              "secondary-container": "#00a572",
+              "surface-tint": "#adc6ff",
+              "surface-container-lowest": "#0a0e13",
+              "inverse-on-surface": "#2d3136",
+              "tertiary-fixed-dim": "#ffb3ad",
+              "secondary-fixed": "#6ffbbe",
+              "on-primary-fixed": "#001a42",
+              "tertiary-fixed": "#ffdad7",
+              "background": "#101419",
+              "on-secondary-container": "#00311f",
+              "on-primary-fixed-variant": "#004395",
+              "surface-container-low": "#181c21",
+              "on-error-container": "#ffdad6",
+              "surface-container": "#1c2025",
+              "on-surface": "#e0e2ea",
+              "on-secondary-fixed": "#002113",
+              "on-tertiary-fixed-variant": "#930013",
+              "surface-variant": "#31353b",
+              "primary-container": "#4d8eff",
+              "primary-fixed": "#d8e2ff",
+              "outline": "#8c909f",
+              "primary-fixed-dim": "#adc6ff",
+              "outline-variant": "#424754",
+              "on-tertiary-fixed": "#410004",
+              "error": "#ffb4ab"
+            },
+            fontFamily: {
+              "headline": ["Inter"],
+              "body": ["Inter"],
+              "label": ["Inter"],
+              "mono": ["JetBrains Mono"]
+            },
+            borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .mono-text { font-family: 'JetBrains Mono', monospace; }
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: #0a0e13; }
+        ::-webkit-scrollbar-thumb { background: #31353b; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopNavBar -->
+<header class="bg-[#101419] dark:bg-[#101419] font-['Inter'] antialiased docked full-width top-0 border-b border-white/5 flat no-shadows flex justify-between items-center w-full px-6 h-14 fixed z-50">
+<div class="flex items-center gap-8">
+<span class="text-lg font-bold tracking-tighter text-blue-500 dark:text-blue-400">OBSERVABILITY ENGINE</span>
+<div class="relative hidden md:block">
+<span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 material-symbols-outlined text-[20px]" data-icon="search">search</span>
+<input class="bg-[#181c21] border-none text-[13px] pl-10 pr-4 py-1.5 w-64 rounded-sm focus:ring-1 focus:ring-blue-500 text-on-surface" placeholder="Search trace ID or queue..." type="text"/>
+</div>
+</div>
+<nav class="flex items-center gap-6 h-full">
+<div class="flex items-center gap-4">
+<button class="text-slate-400 hover:bg-[#262a30] transition-colors duration-150 p-1.5 rounded-sm relative" data-icon="notifications">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-1 right-1 w-2 h-2 bg-tertiary rounded-full"></span>
+</button>
+<button class="text-slate-400 hover:bg-[#262a30] transition-colors duration-150 p-1.5 rounded-sm" data-icon="terminal">
+<span class="material-symbols-outlined">terminal</span>
+</button>
+<button class="text-slate-400 hover:bg-[#262a30] transition-colors duration-150 p-1.5 rounded-sm" data-icon="settings_input_component">
+<span class="material-symbols-outlined">settings_input_component</span>
+</button>
+</div>
+<div class="h-8 w-8 rounded-full bg-surface-container-highest overflow-hidden border border-outline-variant/30">
+<img alt="System Administrator Avatar" data-alt="Close up professional headshot avatar of a system administrator in minimalist digital style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAhYVXCMqeZ3PMVoIIlOdT3UUGT0CSPqoiy96m4aVvkXvOZYlUHWGTCweNS457-pH0YmC1lpLqADKb-J2bQGZxdavNE55EXmlzgmMhDZTGwXA8MDzsazWjGlcw_dBVYQ6-TJlV5kHStvWzer0cjgY1sN-dv6HNg8zLISjyospGnSa70gppWu-5naVJRT6Rrq6A9UMhyIZ8FfXvbO5osmNkhV9LDvZJCaR4Wlcwbv4YSQ2UGI9OT2R_XqYjZ-QoIv5gnq3vz7hYgwRPF"/>
+</div>
+</nav>
+</header>
+<!-- SideNavBar -->
+<aside class="bg-[#181c21] dark:bg-[#181c21] font-['JetBrains_Mono'] text-[13px] tracking-tight fixed left-0 top-0 h-full flex flex-col pt-14 z-40 w-64 border-r border-white/5">
+<div class="px-4 py-6 border-b border-white/5">
+<div class="flex items-center gap-3">
+<div class="w-2 h-2 rounded-full bg-secondary shadow-[0_0_8px_rgba(78,222,163,0.5)]"></div>
+<div>
+<div class="text-blue-500 font-bold uppercase tracking-widest text-[11px]">NODE_CLUSTER_01</div>
+<div class="text-slate-500 text-[10px]">v2.4.0-stable</div>
+</div>
+</div>
+</div>
+<nav class="flex-1 py-4 overflow-y-auto">
+<a class="text-slate-500 hover:text-slate-200 px-4 py-3 flex items-center gap-3 hover:bg-[#262a30]/50 transition-all duration-200 active:translate-x-1" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span> Overview
+            </a>
+<a class="text-slate-500 hover:text-slate-200 px-4 py-3 flex items-center gap-3 hover:bg-[#262a30]/50 transition-all duration-200 active:translate-x-1" href="#">
+<span class="material-symbols-outlined" data-icon="hub">hub</span> Services
+            </a>
+<a class="bg-[#262a30] text-blue-400 border-l-2 border-blue-500 px-4 py-3 flex items-center gap-3 transition-all duration-200 active:translate-x-1" href="#">
+<span class="material-symbols-outlined" data-icon="swap_calls">swap_calls</span> Events
+            </a>
+<a class="text-slate-500 hover:text-slate-200 px-4 py-3 flex items-center gap-3 hover:bg-[#262a30]/50 transition-all duration-200 active:translate-x-1" href="#">
+<span class="material-symbols-outlined" data-icon="account_tree">account_tree</span> Orders
+            </a>
+<a class="text-slate-500 hover:text-slate-200 px-4 py-3 flex items-center gap-3 hover:bg-[#262a30]/50 transition-all duration-200 active:translate-x-1" href="#">
+<span class="material-symbols-outlined" data-icon="error_outline">error_outline</span> Failures
+            </a>
+<a class="text-slate-500 hover:text-slate-200 px-4 py-3 flex items-center gap-3 hover:bg-[#262a30]/50 transition-all duration-200 active:translate-x-1" href="#">
+<span class="material-symbols-outlined" data-icon="monitoring">monitoring</span> Metrics
+            </a>
+<a class="text-slate-500 hover:text-slate-200 px-4 py-3 flex items-center gap-3 hover:bg-[#262a30]/50 transition-all duration-200 active:translate-x-1" href="#">
+<span class="material-symbols-outlined" data-icon="segment">segment</span> Logs
+            </a>
+<a class="text-slate-500 hover:text-slate-200 px-4 py-3 flex items-center gap-3 hover:bg-[#262a30]/50 transition-all duration-200 active:translate-x-1" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span> Settings
+            </a>
+</nav>
+<div class="p-4 border-t border-white/5 space-y-1">
+<a class="text-slate-500 hover:text-slate-200 flex items-center gap-3 py-2" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="menu_book">menu_book</span> Documentation
+            </a>
+<a class="text-slate-500 hover:text-slate-200 flex items-center gap-3 py-2" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="support_agent">support_agent</span> Support
+            </a>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="ml-64 pt-14 min-h-screen">
+<div class="p-6 space-y-6 max-w-[1600px] mx-auto">
+<!-- Page Header -->
+<div class="flex items-end justify-between border-b border-outline-variant/10 pb-4">
+<div>
+<h1 class="font-headline text-2xl font-semibold text-on-surface">Event Broker View</h1>
+<p class="text-on-surface-variant text-[13px] font-mono mt-1">RabbitMQ Cluster: rabbit-prod-eu-west-1.internal</p>
+</div>
+<div class="flex gap-3">
+<button class="px-3 py-1.5 bg-surface-container-high border border-outline-variant/30 text-[12px] font-mono flex items-center gap-2 hover:bg-surface-variant transition-colors">
+<span class="material-symbols-outlined text-[16px]" data-icon="refresh">refresh</span> FORCE_SYNC
+                    </button>
+<button class="px-3 py-1.5 bg-primary-container text-on-primary-container text-[12px] font-bold flex items-center gap-2 hover:opacity-90 transition-opacity">
+<span class="material-symbols-outlined text-[16px]" data-icon="add">add</span> NEW_EXCHANGE
+                    </button>
+</div>
+</div>
+<!-- Bento Grid: Queue Metrics -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<!-- order_events -->
+<div class="bg-surface-container-low border-t-2 border-primary p-4 space-y-4">
+<div class="flex justify-between items-start">
+<span class="font-mono text-[11px] text-primary uppercase tracking-tighter">Queue: order_events</span>
+<span class="material-symbols-outlined text-primary/50" data-icon="rebase_edit">rebase_edit</span>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div>
+<div class="text-[10px] text-on-surface-variant uppercase tracking-widest font-mono">Msg Rate</div>
+<div class="text-2xl font-headline font-bold text-on-surface">1,242<span class="text-[12px] text-on-surface-variant font-normal">/s</span></div>
+</div>
+<div>
+<div class="text-[10px] text-on-surface-variant uppercase tracking-widest font-mono">Depth</div>
+<div class="text-2xl font-headline font-bold text-on-surface">0</div>
+</div>
+</div>
+<div class="pt-2 flex items-center justify-between border-t border-outline-variant/10">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span class="text-[11px] font-mono text-on-surface-variant">Active Consumers: 12</span>
+</div>
+<div class="h-6 w-20 bg-surface-container-lowest relative overflow-hidden">
+<div class="absolute inset-0 bg-primary/10"></div>
+<div class="absolute bottom-0 left-0 right-0 h-1/2 bg-primary/20"></div>
+</div>
+</div>
+</div>
+<!-- payment_events -->
+<div class="bg-surface-container-low border-t-2 border-secondary p-4 space-y-4">
+<div class="flex justify-between items-start">
+<span class="font-mono text-[11px] text-secondary uppercase tracking-tighter">Queue: payment_events</span>
+<span class="material-symbols-outlined text-secondary/50" data-icon="payments">payments</span>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div>
+<div class="text-[10px] text-on-surface-variant uppercase tracking-widest font-mono">Msg Rate</div>
+<div class="text-2xl font-headline font-bold text-on-surface">412<span class="text-[12px] text-on-surface-variant font-normal">/s</span></div>
+</div>
+<div>
+<div class="text-[10px] text-on-surface-variant uppercase tracking-widest font-mono">Depth</div>
+<div class="text-2xl font-headline font-bold text-error">15.2k</div>
+</div>
+</div>
+<div class="pt-2 flex items-center justify-between border-t border-outline-variant/10">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-pulse"></span>
+<span class="text-[11px] font-mono text-on-surface-variant">Active Consumers: 4</span>
+</div>
+<div class="h-6 w-20 bg-surface-container-lowest overflow-hidden">
+<svg class="w-full h-full" preserveaspectratio="none" viewbox="0 0 100 30">
+<path d="M0 30 L0 10 L20 15 L40 5 L60 20 L80 12 L100 25 L100 30 Z" fill="rgba(78,222,163,0.2)" stroke="#4edea3" stroke-width="2"></path>
+</svg>
+</div>
+</div>
+</div>
+<!-- notification_events -->
+<div class="bg-surface-container-low border-t-2 border-outline p-4 space-y-4">
+<div class="flex justify-between items-start">
+<span class="font-mono text-[11px] text-outline uppercase tracking-tighter">Queue: notification_events</span>
+<span class="material-symbols-outlined text-outline/50" data-icon="notifications_active">notifications_active</span>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div>
+<div class="text-[10px] text-on-surface-variant uppercase tracking-widest font-mono">Msg Rate</div>
+<div class="text-2xl font-headline font-bold text-on-surface">8.1k<span class="text-[12px] text-on-surface-variant font-normal">/s</span></div>
+</div>
+<div>
+<div class="text-[10px] text-on-surface-variant uppercase tracking-widest font-mono">Depth</div>
+<div class="text-2xl font-headline font-bold text-on-surface">122</div>
+</div>
+</div>
+<div class="pt-2 flex items-center justify-between border-t border-outline-variant/10">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span class="text-[11px] font-mono text-on-surface-variant">Active Consumers: 48</span>
+</div>
+<div class="h-6 w-20 bg-surface-container-lowest relative overflow-hidden">
+<div class="absolute inset-y-0 left-0 w-[80%] bg-outline/20"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Split View: DLQ and Payload Preview -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+<!-- DLQ List -->
+<div class="lg:col-span-8 bg-surface-container-low p-5 flex flex-col min-h-[500px]">
+<div class="flex items-center justify-between mb-6">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-tertiary" data-icon="skull">skull</span>
+<h2 class="text-lg font-headline font-bold">Dead Letter Queue (DLQ)</h2>
+</div>
+<div class="flex gap-2">
+<span class="bg-tertiary/10 text-tertiary px-2 py-0.5 text-[10px] font-mono border border-tertiary/20">FAILED_TASKS: 42</span>
+<button class="bg-tertiary-container text-on-tertiary px-3 py-1 text-[11px] font-bold uppercase tracking-wider hover:opacity-90">Retry All</button>
+</div>
+</div>
+<div class="flex-1 overflow-x-auto">
+<table class="w-full text-left text-[13px] font-mono border-collapse">
+<thead>
+<tr class="border-b border-outline-variant/30 text-on-surface-variant text-[11px]">
+<th class="pb-3 pr-4 font-medium">TIMESTAMP</th>
+<th class="pb-3 pr-4 font-medium">ORIGIN</th>
+<th class="pb-3 pr-4 font-medium">ERROR REASON</th>
+<th class="pb-3 text-right font-medium">ACTIONS</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/10">
+<tr class="hover:bg-surface-container-high cursor-pointer transition-colors group">
+<td class="py-3 pr-4 text-on-surface-variant">2023-10-27 14:22:01</td>
+<td class="py-3 pr-4 text-secondary">payment_events</td>
+<td class="py-3 pr-4">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+<span class="text-tertiary truncate max-w-[200px]">ERR_GATEWAY_TIMEOUT (504)</span>
+</div>
+</td>
+<td class="py-3 text-right">
+<button class="px-2 py-1 bg-surface-container-high border border-outline-variant/50 text-[10px] uppercase font-bold text-on-surface group-hover:border-primary">Retry</button>
+</td>
+</tr>
+<tr class="bg-surface-container/30 hover:bg-surface-container-high cursor-pointer transition-colors group">
+<td class="py-3 pr-4 text-on-surface-variant">2023-10-27 14:21:45</td>
+<td class="py-3 pr-4 text-primary">order_events</td>
+<td class="py-3 pr-4">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+<span class="text-tertiary truncate max-w-[200px]">VALIDATION_FAILED: Schema mismatch</span>
+</div>
+</td>
+<td class="py-3 text-right">
+<button class="px-2 py-1 bg-surface-container-high border border-outline-variant/50 text-[10px] uppercase font-bold text-on-surface group-hover:border-primary">Retry</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high cursor-pointer transition-colors group">
+<td class="py-3 pr-4 text-on-surface-variant">2023-10-27 14:18:12</td>
+<td class="py-3 pr-4 text-secondary">payment_events</td>
+<td class="py-3 pr-4">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+<span class="text-tertiary truncate max-w-[200px]">DB_LOCK_CONTENTION</span>
+</div>
+</td>
+<td class="py-3 text-right">
+<button class="px-2 py-1 bg-surface-container-high border border-outline-variant/50 text-[10px] uppercase font-bold text-on-surface group-hover:border-primary">Retry</button>
+</td>
+</tr>
+<tr class="bg-surface-container/30 hover:bg-surface-container-high cursor-pointer transition-colors group">
+<td class="py-3 pr-4 text-on-surface-variant">2023-10-27 14:15:30</td>
+<td class="py-3 pr-4 text-outline">notification_events</td>
+<td class="py-3 pr-4">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+<span class="text-tertiary truncate max-w-[200px]">UNREACHABLE_PROVIDER_API</span>
+</div>
+</td>
+<td class="py-3 text-right">
+<button class="px-2 py-1 bg-surface-container-high border border-outline-variant/50 text-[10px] uppercase font-bold text-on-surface group-hover:border-primary">Retry</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- JSON Preview -->
+<div class="lg:col-span-4 bg-surface-container-lowest border border-outline-variant/20 flex flex-col min-h-[500px]">
+<div class="p-4 border-b border-outline-variant/20 flex items-center justify-between bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-blue-400" data-icon="data_object">data_object</span>
+<span class="text-[12px] font-bold tracking-tight uppercase">Payload Preview</span>
+</div>
+<span class="text-[10px] font-mono text-on-surface-variant">ID: msg_99a2b1c8</span>
+</div>
+<div class="flex-1 p-5 font-mono text-[12px] overflow-auto">
+<div class="space-y-1">
+<div><span class="text-tertiary-fixed-dim">"metadata"</span>: {</div>
+<div class="pl-4"><span class="text-primary-fixed-dim">"trace_id"</span>: <span class="text-secondary">"782-991-001"</span>,</div>
+<div class="pl-4"><span class="text-primary-fixed-dim">"origin_ip"</span>: <span class="text-secondary">"10.0.42.112"</span>,</div>
+<div class="pl-4"><span class="text-primary-fixed-dim">"attempts"</span>: <span class="text-on-secondary-container">3</span></div>
+<div>},</div>
+<div><span class="text-tertiary-fixed-dim">"body"</span>: {</div>
+<div class="pl-4"><span class="text-primary-fixed-dim">"order_id"</span>: <span class="text-secondary">"ORD_XP_9921"</span>,</div>
+<div class="pl-4"><span class="text-primary-fixed-dim">"user"</span>: {</div>
+<div class="pl-8"><span class="text-primary-fixed-dim">"id"</span>: <span class="text-on-secondary-container">40212</span>,</div>
+<div class="pl-8"><span class="text-primary-fixed-dim">"email"</span>: <span class="text-secondary">"j.doe@example.com"</span></div>
+<div class="pl-4">},</div>
+<div class="pl-4"><span class="text-primary-fixed-dim">"items"</span>: [</div>
+<div class="pl-8">{ <span class="text-primary-fixed-dim">"sku"</span>: <span class="text-secondary">"CLOUD-VPC-01"</span>, <span class="text-primary-fixed-dim">"qty"</span>: 1 },</div>
+<div class="pl-8">{ <span class="text-primary-fixed-dim">"sku"</span>: <span class="text-secondary">"DISK-NVME-500"</span>, <span class="text-primary-fixed-dim">"qty"</span>: 2 }</div>
+<div class="pl-4">],</div>
+<div class="pl-4"><span class="text-primary-fixed-dim">"total"</span>: <span class="text-on-secondary-container">499.00</span>,</div>
+<div class="pl-4"><span class="text-primary-fixed-dim">"currency"</span>: <span class="text-secondary">"USD"</span></div>
+<div>}</div>
+</div>
+</div>
+<div class="p-4 bg-surface-container-high border-t border-outline-variant/20 flex gap-2">
+<button class="flex-1 py-2 text-[11px] font-bold border border-outline-variant bg-surface text-on-surface hover:bg-surface-variant transition-colors">COPY_JSON</button>
+<button class="flex-1 py-2 text-[11px] font-bold bg-primary text-on-primary hover:opacity-90 transition-opacity">EXPORT_TRACE</button>
+</div>
+</div>
+</div>
+<!-- Trace Timeline -->
+<div class="bg-surface-container-low p-5 space-y-6">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary" data-icon="route">route</span>
+<h2 class="text-lg font-headline font-bold">Trace Timeline - ORD_XP_9921</h2>
+</div>
+<div class="relative pl-8 border-l-2 border-outline-variant/20 space-y-8">
+<!-- Step 1 -->
+<div class="relative">
+<div class="absolute -left-[41px] top-1 w-4 h-4 bg-primary rounded-sm shadow-[0_0_10px_rgba(173,198,255,0.4)]"></div>
+<div class="flex items-start justify-between">
+<div>
+<div class="text-[12px] font-bold text-primary font-mono">EXCHANGE: web_gateway</div>
+<div class="text-[14px] font-medium text-on-surface mt-1">Message published by frontend-svc-77</div>
+</div>
+<span class="text-[11px] font-mono text-on-surface-variant">14:22:00.001</span>
+</div>
+</div>
+<!-- Step 2 -->
+<div class="relative">
+<div class="absolute -left-[41px] top-1 w-4 h-4 bg-primary rounded-sm"></div>
+<div class="flex items-start justify-between">
+<div>
+<div class="text-[12px] font-bold text-primary font-mono">QUEUE: order_events</div>
+<div class="text-[14px] font-medium text-on-surface mt-1">Routed via routing_key 'order.created'</div>
+</div>
+<span class="text-[11px] font-mono text-on-surface-variant">14:22:00.045</span>
+</div>
+</div>
+<!-- Step 3 (Failure) -->
+<div class="relative p-4 bg-surface-variant border-l-4 border-tertiary">
+<div class="absolute -left-[41px] top-4 w-4 h-4 bg-tertiary rounded-sm shadow-[0_0_10px_rgba(255,179,173,0.4)]"></div>
+<div class="flex items-start justify-between">
+<div>
+<div class="text-[12px] font-bold text-tertiary font-mono">CONSUMER: payment-processor-v2</div>
+<div class="text-[14px] font-medium text-on-surface mt-1">NACK'd with requeue: false</div>
+<div class="mt-2 text-[12px] text-tertiary-fixed-dim font-mono bg-black/30 p-2 rounded">
+                                    [ERROR] Connection reset by peer at rabbitmq.internal:5672
+                                </div>
+</div>
+<span class="text-[11px] font-mono text-on-surface-variant">14:22:01.120</span>
+</div>
+</div>
+<!-- Step 4 -->
+<div class="relative">
+<div class="absolute -left-[41px] top-1 w-4 h-4 bg-outline-variant rounded-sm"></div>
+<div class="flex items-start justify-between">
+<div>
+<div class="text-[12px] font-bold text-on-surface-variant font-mono">DLQ: dead_letter_exchange</div>
+<div class="text-[14px] font-medium text-on-surface mt-1">Message persisted to DLQ for manual intervention</div>
+</div>
+<span class="text-[11px] font-mono text-on-surface-variant">14:22:01.125</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Contextual Toast (Hidden by default) -->
+<div class="fixed bottom-6 right-6 z-[60] bg-secondary-container text-on-secondary-container px-6 py-4 flex items-center gap-4 shadow-2xl border border-secondary/20 hidden">
+<span class="material-symbols-outlined" data-icon="check_circle">check_circle</span>
+<div>
+<div class="text-[13px] font-bold">RETRY_TRIGGERED</div>
+<div class="text-[11px] opacity-80 font-mono">Message msg_99a2b1c8 sent to original exchange.</div>
+</div>
+</div>
+</body></html>

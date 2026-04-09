@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Order Monitoring | OBSERVABILITY ENGINE</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-secondary-fixed-variant": "#005236",
+              "surface": "#101419",
+              "on-primary-container": "#00285d",
+              "surface-container-highest": "#31353b",
+              "secondary": "#4edea3",
+              "secondary-fixed-dim": "#4edea3",
+              "on-surface-variant": "#c2c6d6",
+              "inverse-primary": "#005ac2",
+              "tertiary-container": "#ff5451",
+              "surface-bright": "#36393f",
+              "surface-dim": "#101419",
+              "on-tertiary": "#68000a",
+              "on-tertiary-container": "#5c0008",
+              "on-background": "#e0e2ea",
+              "on-primary": "#002e6a",
+              "tertiary": "#ffb3ad",
+              "surface-container-high": "#262a30",
+              "inverse-surface": "#e0e2ea",
+              "primary": "#adc6ff",
+              "on-secondary": "#003824",
+              "error-container": "#93000a",
+              "on-error": "#690005",
+              "secondary-container": "#00a572",
+              "surface-tint": "#adc6ff",
+              "surface-container-lowest": "#0a0e13",
+              "inverse-on-surface": "#2d3136",
+              "tertiary-fixed-dim": "#ffb3ad",
+              "secondary-fixed": "#6ffbbe",
+              "on-primary-fixed": "#001a42",
+              "tertiary-fixed": "#ffdad7",
+              "background": "#101419",
+              "on-secondary-container": "#00311f",
+              "on-primary-fixed-variant": "#004395",
+              "surface-container-low": "#181c21",
+              "on-error-container": "#ffdad6",
+              "surface-container": "#1c2025",
+              "on-surface": "#e0e2ea",
+              "on-secondary-fixed": "#002113",
+              "on-tertiary-fixed-variant": "#930013",
+              "surface-variant": "#31353b",
+              "primary-container": "#4d8eff",
+              "primary-fixed": "#d8e2ff",
+              "outline": "#8c909f",
+              "primary-fixed-dim": "#adc6ff",
+              "outline-variant": "#424754",
+              "on-tertiary-fixed": "#410004",
+              "error": "#ffb4ab"
+            },
+            fontFamily: {
+              "headline": ["Inter"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+          },
+        },
+      }
+    </script>
+<style>
+        body { background-color: #101419; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+            font-size: 1.25rem;
+        }
+        .mono-text { font-family: 'JetBrains Mono', monospace; }
+        .glass-panel {
+            background: rgba(38, 42, 48, 0.6);
+            backdrop-filter: blur(12px);
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; height: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #424754; border-radius: 2px; }
+    </style>
+</head>
+<body class="font-body text-on-surface antialiased custom-scrollbar">
+<!-- TopNavBar -->
+<header class="bg-[#101419] dark:bg-[#101419] font-['Inter'] antialiased docked full-width top-0 border-b border-white/5 tonal-shift using bg-[#181c21] flat no-shadows flex justify-between items-center w-full px-6 h-14 fixed z-50">
+<div class="flex items-center gap-8">
+<div class="text-lg font-bold tracking-tighter text-blue-500 dark:text-blue-400">OBSERVABILITY ENGINE</div>
+<div class="hidden md:flex items-center bg-surface-container-high px-3 py-1.5 rounded gap-2 w-64">
+<span class="material-symbols-outlined text-slate-400 text-sm">search</span>
+<input class="bg-transparent border-none text-xs focus:ring-0 text-on-surface-variant w-full" placeholder="Search traces, orders..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-slate-400 hover:bg-[#262a30] transition-colors duration-150 p-2 rounded">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-slate-400 hover:bg-[#262a30] transition-colors duration-150 p-2 rounded">
+<span class="material-symbols-outlined">terminal</span>
+</button>
+<button class="text-slate-400 hover:bg-[#262a30] transition-colors duration-150 p-2 rounded">
+<span class="material-symbols-outlined">settings_input_component</span>
+</button>
+<div class="w-8 h-8 rounded-full overflow-hidden border border-outline-variant">
+<img alt="System Administrator Avatar" data-alt="high contrast portrait of a professional system administrator in a tech environment, subtle blue lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAJhWasxRhZZZWyH5WpV8kp7qFzEISveRTCzgxcXcpe4hT_OpykmskiHxNOkkx_ps_KCnVn3i4yWneSaruo8l-8RXGehlyuLdPvvr-avriKqKx_QfPo7bsw9bgS0lq1NLkNdE2xNqca776ZNtYqF2lFEr9YXr78S6B2M4tdiZE6cpo2xSYdkDkOXA04be7giPA-ojSNagqyGMAwqA_YDXWdwf9iNm_2cT0q2QWdB4GCUPrAbO9aZho90eUmypAeBS13kmxi0vYs-KEj"/>
+</div>
+</div>
+</header>
+<!-- SideNavBar -->
+<aside class="bg-[#181c21] dark:bg-[#181c21] font-['JetBrains_Mono'] text-[13px] tracking-tight docked left-0 h-screen w-64 border-r border-white/5 background-shift-surface-container-low flat no-shadows fixed left-0 top-0 h-full flex flex-col pt-14 z-40 hidden md:flex">
+<div class="px-6 py-6 border-b border-white/5">
+<div class="flex items-center gap-3">
+<div class="w-2 h-2 rounded-full bg-secondary-fixed shadow-[0_0_8px_rgba(78,222,163,0.5)]"></div>
+<div>
+<div class="text-blue-500 font-bold">NODE_CLUSTER_01</div>
+<div class="text-[10px] text-slate-500 uppercase tracking-widest">v2.4.0-stable</div>
+</div>
+</div>
+</div>
+<nav class="flex-1 py-4 overflow-y-auto custom-scrollbar">
+<div class="px-4 mb-2 text-[10px] text-slate-600 font-bold uppercase tracking-[0.2em]">Core Navigation</div>
+<a class="text-slate-500 hover:text-slate-200 px-4 py-3 flex items-center gap-3 hover:bg-[#262a30]/50 transition-all duration-200 shrink-0 active:translate-x-1" href="#">
+<span class="material-symbols-outlined">dashboard</span> Overview
+            </a>
+<a class="text-slate-500 hover:text-slate-200 px-4 py-3 flex items-center gap-3 hover:bg-[#262a30]/50 transition-all duration-200 shrink-0 active:translate-x-1" href="#">
+<span class="material-symbols-outlined">hub</span> Services
+            </a>
+<a class="bg-[#262a30] text-blue-400 border-l-2 border-blue-500 px-4 py-3 flex items-center gap-3 hover:bg-[#262a30]/50 transition-all duration-200 shrink-0 active:translate-x-1" href="#">
+<span class="material-symbols-outlined">account_tree</span> Orders
+            </a>
+<a class="text-slate-500 hover:text-slate-200 px-4 py-3 flex items-center gap-3 hover:bg-[#262a30]/50 transition-all duration-200 shrink-0 active:translate-x-1" href="#">
+<span class="material-symbols-outlined">swap_calls</span> Events
+            </a>
+<a class="text-slate-500 hover:text-slate-200 px-4 py-3 flex items-center gap-3 hover:bg-[#262a30]/50 transition-all duration-200 shrink-0 active:translate-x-1" href="#">
+<span class="material-symbols-outlined">error_outline</span> Failures
+            </a>
+<a class="text-slate-500 hover:text-slate-200 px-4 py-3 flex items-center gap-3 hover:bg-[#262a30]/50 transition-all duration-200 shrink-0 active:translate-x-1" href="#">
+<span class="material-symbols-outlined">monitoring</span> Metrics
+            </a>
+<a class="text-slate-500 hover:text-slate-200 px-4 py-3 flex items-center gap-3 hover:bg-[#262a30]/50 transition-all duration-200 shrink-0 active:translate-x-1" href="#">
+<span class="material-symbols-outlined">segment</span> Logs
+            </a>
+<a class="text-slate-500 hover:text-slate-200 px-4 py-3 flex items-center gap-3 hover:bg-[#262a30]/50 transition-all duration-200 shrink-0 active:translate-x-1" href="#">
+<span class="material-symbols-outlined">settings</span> Settings
+            </a>
+</nav>
+<div class="mt-auto border-t border-white/5 py-4">
+<a class="text-slate-500 hover:text-slate-200 px-4 py-2 flex items-center gap-3 text-xs" href="#">
+<span class="material-symbols-outlined text-sm">menu_book</span> Documentation
+            </a>
+<a class="text-slate-500 hover:text-slate-200 px-4 py-2 flex items-center gap-3 text-xs" href="#">
+<span class="material-symbols-outlined text-sm">support_agent</span> Support
+            </a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="md:ml-64 pt-20 px-6 pb-12 min-h-screen bg-surface">
+<!-- Breadcrumbs & Header -->
+<div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div>
+<div class="flex items-center gap-2 text-xs text-slate-500 uppercase tracking-widest mb-2 mono-text">
+<span>Overview</span>
+<span class="material-symbols-outlined text-[10px]">chevron_right</span>
+<span class="text-primary-fixed-dim">Orders</span>
+</div>
+<h1 class="text-2xl font-bold tracking-tight text-on-surface">System Order Registry</h1>
+<p class="text-on-surface-variant text-sm mt-1 max-w-2xl">High-throughput monitoring of distributed transaction sagas and lifecycle states across regional clusters.</p>
+</div>
+<div class="flex items-center gap-2">
+<div class="glass-panel border border-outline-variant rounded px-3 py-1.5 flex items-center gap-2 text-xs font-medium">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span>1,242 Active Sagas</span>
+</div>
+<button class="bg-primary-container text-on-primary-container hover:shadow-[0_0_12px_#adc6ff] transition-all duration-200 px-4 py-1.5 rounded-sm text-sm font-semibold flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">download</span> Export Traces
+                </button>
+</div>
+</div>
+<!-- Filter Bar -->
+<div class="bg-surface-container-low border border-outline-variant/10 rounded-lg p-3 mb-6 flex flex-wrap items-center gap-4">
+<div class="flex-1 min-w-[200px] flex items-center gap-3">
+<span class="material-symbols-outlined text-slate-500">filter_list</span>
+<select class="bg-surface-container-high border-none text-xs rounded-sm focus:ring-1 focus:ring-primary py-1.5 px-3 text-on-surface w-full md:w-auto">
+<option>All Services</option>
+<option>Checkout Service</option>
+<option>Inventory Manager</option>
+<option>Payment Gateway</option>
+</select>
+<select class="bg-surface-container-high border-none text-xs rounded-sm focus:ring-1 focus:ring-primary py-1.5 px-3 text-on-surface w-full md:w-auto">
+<option>All Statuses</option>
+<option>Success</option>
+<option>Processing</option>
+<option>Failed</option>
+</select>
+</div>
+<div class="flex items-center gap-2 bg-surface-container-high px-3 py-1.5 rounded-sm">
+<span class="material-symbols-outlined text-sm text-slate-500">calendar_today</span>
+<span class="text-xs text-on-surface-variant">Last 24 Hours</span>
+</div>
+<div class="flex items-center gap-2 ml-auto">
+<span class="text-[10px] font-bold text-slate-500 uppercase tracking-tighter">Live Updates</span>
+<div class="w-8 h-4 bg-primary/20 rounded-full relative flex items-center px-1">
+<div class="w-2 h-2 bg-primary rounded-full absolute right-1"></div>
+</div>
+</div>
+</div>
+<!-- Order Registry Table Container -->
+<div class="bg-surface-container-low border border-white/5 overflow-hidden">
+<div class="overflow-x-auto custom-scrollbar">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-highest/30 border-b border-white/5">
+<th class="px-4 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Order ID</th>
+<th class="px-4 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Status</th>
+<th class="px-4 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Payment</th>
+<th class="px-4 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Saga Health</th>
+<th class="px-4 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Regional Node</th>
+<th class="px-4 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest text-right">Created Time</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-white/[0.02]">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-high/50 transition-colors group cursor-pointer">
+<td class="px-4 py-3">
+<div class="flex items-center gap-2">
+<span class="mono-text text-primary text-xs">ORD-9921-XF</span>
+<span class="material-symbols-outlined text-[14px] text-slate-600 opacity-0 group-hover:opacity-100 transition-opacity">content_copy</span>
+</div>
+</td>
+<td class="px-4 py-3">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="mono-text text-[11px] text-on-surface-variant uppercase">Completed</span>
+</div>
+</td>
+<td class="px-4 py-3">
+<div class="flex items-center gap-2 text-xs">
+<span class="material-symbols-outlined text-secondary text-sm">check_circle</span>
+<span class="text-on-surface-variant">Authorized</span>
+</div>
+</td>
+<td class="px-4 py-3">
+<div class="flex gap-0.5">
+<div class="w-4 h-1.5 bg-secondary rounded-full opacity-100"></div>
+<div class="w-4 h-1.5 bg-secondary rounded-full opacity-100"></div>
+<div class="w-4 h-1.5 bg-secondary rounded-full opacity-100"></div>
+<div class="w-4 h-1.5 bg-secondary rounded-full opacity-100"></div>
+</div>
+</td>
+<td class="px-4 py-3">
+<span class="label-sm text-[10px] text-slate-500 uppercase">US-EAST-1A</span>
+</td>
+<td class="px-4 py-3 text-right">
+<span class="mono-text text-xs text-slate-400">2023-10-27 14:02:11</span>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="bg-surface-container-low/50 hover:bg-surface-container-high/50 transition-colors group cursor-pointer">
+<td class="px-4 py-3">
+<div class="flex items-center gap-2">
+<span class="mono-text text-primary text-xs">ORD-8812-ZQ</span>
+<span class="material-symbols-outlined text-[14px] text-slate-600 opacity-0 group-hover:opacity-100 transition-opacity">content_copy</span>
+</div>
+</td>
+<td class="px-4 py-3">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span class="mono-text text-[11px] text-on-surface-variant uppercase">Failed</span>
+</div>
+</td>
+<td class="px-4 py-3">
+<div class="flex items-center gap-2 text-xs">
+<span class="material-symbols-outlined text-error text-sm">cancel</span>
+<span class="text-on-surface-variant">Declined</span>
+</div>
+</td>
+<td class="px-4 py-3">
+<div class="flex gap-0.5">
+<div class="w-4 h-1.5 bg-secondary rounded-full opacity-100"></div>
+<div class="w-4 h-1.5 bg-secondary rounded-full opacity-100"></div>
+<div class="w-4 h-1.5 bg-error rounded-full opacity-100"></div>
+<div class="w-4 h-1.5 bg-outline-variant rounded-full opacity-30"></div>
+</div>
+</td>
+<td class="px-4 py-3">
+<span class="label-sm text-[10px] text-slate-500 uppercase">EU-WEST-2B</span>
+</td>
+<td class="px-4 py-3 text-right">
+<span class="mono-text text-xs text-slate-400">2023-10-27 14:01:45</span>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-high/50 transition-colors group cursor-pointer">
+<td class="px-4 py-3">
+<div class="flex items-center gap-2">
+<span class="mono-text text-primary text-xs">ORD-7761-KL</span>
+<span class="material-symbols-outlined text-[14px] text-slate-600 opacity-0 group-hover:opacity-100 transition-opacity">content_copy</span>
+</div>
+</td>
+<td class="px-4 py-3">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="mono-text text-[11px] text-on-surface-variant uppercase">Processing</span>
+</div>
+</td>
+<td class="px-4 py-3">
+<div class="flex items-center gap-2 text-xs">
+<span class="material-symbols-outlined text-primary text-sm">sync</span>
+<span class="text-on-surface-variant">Pending</span>
+</div>
+</td>
+<td class="px-4 py-3">
+<div class="flex gap-0.5">
+<div class="w-4 h-1.5 bg-secondary rounded-full opacity-100"></div>
+<div class="w-4 h-1.5 bg-primary animate-pulse rounded-full"></div>
+<div class="w-4 h-1.5 bg-outline-variant rounded-full opacity-30"></div>
+<div class="w-4 h-1.5 bg-outline-variant rounded-full opacity-30"></div>
+</div>
+</td>
+<td class="px-4 py-3">
+<span class="label-sm text-[10px] text-slate-500 uppercase">AP-SOUTH-1C</span>
+</td>
+<td class="px-4 py-3 text-right">
+<span class="mono-text text-xs text-slate-400">2023-10-27 14:00:12</span>
+</td>
+</tr>
+<!-- Repeat Rows for density -->
+<tr class="bg-surface-container-low/50 hover:bg-surface-container-high/50 transition-colors group cursor-pointer">
+<td class="px-4 py-3"><div class="flex items-center gap-2"><span class="mono-text text-primary text-xs">ORD-6542-MM</span></div></td>
+<td class="px-4 py-3"><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="mono-text text-[11px] text-on-surface-variant uppercase">Completed</span></div></td>
+<td class="px-4 py-3"><div class="flex items-center gap-2 text-xs"><span class="material-symbols-outlined text-secondary text-sm">check_circle</span><span class="text-on-surface-variant">Authorized</span></div></td>
+<td class="px-4 py-3"><div class="flex gap-0.5"><div class="w-4 h-1.5 bg-secondary rounded-full"></div><div class="w-4 h-1.5 bg-secondary rounded-full"></div><div class="w-4 h-1.5 bg-secondary rounded-full"></div><div class="w-4 h-1.5 bg-secondary rounded-full"></div></div></td>
+<td class="px-4 py-3"><span class="label-sm text-[10px] text-slate-500 uppercase">US-WEST-2</span></td>
+<td class="px-4 py-3 text-right"><span class="mono-text text-xs text-slate-400">2023-10-27 13:58:04</span></td>
+</tr>
+<tr class="hover:bg-surface-container-high/50 transition-colors group cursor-pointer">
+<td class="px-4 py-3"><div class="flex items-center gap-2"><span class="mono-text text-primary text-xs">ORD-5541-PP</span></div></td>
+<td class="px-4 py-3"><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="mono-text text-[11px] text-on-surface-variant uppercase">Completed</span></div></td>
+<td class="px-4 py-3"><div class="flex items-center gap-2 text-xs"><span class="material-symbols-outlined text-secondary text-sm">check_circle</span><span class="text-on-surface-variant">Authorized</span></div></td>
+<td class="px-4 py-3"><div class="flex gap-0.5"><div class="w-4 h-1.5 bg-secondary rounded-full"></div><div class="w-4 h-1.5 bg-secondary rounded-full"></div><div class="w-4 h-1.5 bg-secondary rounded-full"></div><div class="w-4 h-1.5 bg-secondary rounded-full"></div></div></td>
+<td class="px-4 py-3"><span class="label-sm text-[10px] text-slate-500 uppercase">US-EAST-1A</span></td>
+<td class="px-4 py-3 text-right"><span class="mono-text text-xs text-slate-400">2023-10-27 13:55:22</span></td>
+</tr>
+<tr class="bg-surface-container-low/50 hover:bg-surface-container-high/50 transition-colors group cursor-pointer">
+<td class="px-4 py-3"><div class="flex items-center gap-2"><span class="mono-text text-primary text-xs">ORD-4432-RR</span></div></td>
+<td class="px-4 py-3"><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span><span class="mono-text text-[11px] text-on-surface-variant uppercase">Processing</span></div></td>
+<td class="px-4 py-3"><div class="flex items-center gap-2 text-xs"><span class="material-symbols-outlined text-primary text-sm">sync</span><span class="text-on-surface-variant">Pending</span></div></td>
+<td class="px-4 py-3"><div class="flex gap-0.5"><div class="w-4 h-1.5 bg-secondary rounded-full"></div><div class="w-4 h-1.5 bg-secondary rounded-full"></div><div class="w-4 h-1.5 bg-primary animate-pulse rounded-full"></div><div class="w-4 h-1.5 bg-outline-variant rounded-full opacity-30"></div></div></td>
+<td class="px-4 py-3"><span class="label-sm text-[10px] text-slate-500 uppercase">EU-CENTRAL-1</span></td>
+<td class="px-4 py-3 text-right"><span class="mono-text text-xs text-slate-400">2023-10-27 13:52:10</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Footer / Pagination -->
+<div class="px-4 py-3 bg-surface-container-lowest/50 flex items-center justify-between border-t border-white/5">
+<div class="text-[10px] text-slate-500 mono-text">SHOWING 1-25 OF 14,204 ENTRIES</div>
+<div class="flex items-center gap-2">
+<button class="p-1 hover:bg-surface-container-high rounded text-slate-400">
+<span class="material-symbols-outlined">first_page</span>
+</button>
+<button class="p-1 hover:bg-surface-container-high rounded text-slate-400">
+<span class="material-symbols-outlined">chevron_left</span>
+</button>
+<div class="flex items-center gap-1">
+<button class="px-2 py-1 bg-primary text-on-primary-fixed font-bold text-[10px] rounded-sm">1</button>
+<button class="px-2 py-1 hover:bg-surface-container-high text-on-surface-variant text-[10px] rounded-sm">2</button>
+<button class="px-2 py-1 hover:bg-surface-container-high text-on-surface-variant text-[10px] rounded-sm">3</button>
+</div>
+<button class="p-1 hover:bg-surface-container-high rounded text-slate-400">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+<button class="p-1 hover:bg-surface-container-high rounded text-slate-400">
+<span class="material-symbols-outlined">last_page</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Sidebar / Contextual Details (Asymmetric Layout) -->
+<div class="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
+<div class="lg:col-span-2">
+<div class="bg-surface-container-low border-t-2 border-primary-fixed-dim p-4">
+<div class="flex justify-between items-center mb-4">
+<h3 class="title-sm text-on-surface font-semibold">Service Performance Heatmap</h3>
+<span class="text-[10px] text-slate-500 mono-text">REFRESHED: 1s AGO</span>
+</div>
+<div class="h-32 bg-surface-container-lowest flex items-end gap-1 px-2 pb-2">
+<!-- Simplified Bar Chart Visual -->
+<div class="flex-1 bg-secondary-container/20 h-[60%] border-t border-secondary relative group">
+<div class="absolute inset-0 bg-secondary/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+</div>
+<div class="flex-1 bg-secondary-container/20 h-[75%] border-t border-secondary"></div>
+<div class="flex-1 bg-secondary-container/20 h-[70%] border-t border-secondary"></div>
+<div class="flex-1 bg-secondary-container/20 h-[90%] border-t border-secondary"></div>
+<div class="flex-1 bg-tertiary-container/20 h-[40%] border-t border-error"></div>
+<div class="flex-1 bg-secondary-container/20 h-[65%] border-t border-secondary"></div>
+<div class="flex-1 bg-secondary-container/20 h-[80%] border-t border-secondary"></div>
+<div class="flex-1 bg-secondary-container/20 h-[85%] border-t border-secondary"></div>
+</div>
+<div class="flex justify-between mt-2 text-[10px] text-slate-500 uppercase tracking-tighter mono-text">
+<span>00:00</span>
+<span>06:00</span>
+<span>12:00</span>
+<span>18:00</span>
+<span>NOW</span>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-low p-4 relative overflow-hidden">
+<div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full -mr-16 -mt-16 blur-3xl"></div>
+<h3 class="title-sm text-on-surface font-semibold mb-4">Anomaly Detection</h3>
+<div class="space-y-3">
+<div class="p-3 bg-surface-container-lowest border-l-2 border-tertiary-fixed-dim">
+<div class="flex justify-between items-start mb-1">
+<span class="text-[10px] font-bold text-error uppercase">Critical Warning</span>
+<span class="text-[9px] text-slate-500">2m ago</span>
+</div>
+<p class="text-[11px] text-on-surface-variant leading-tight">Spike in 500 errors detected in <span class="mono-text text-tertiary">PAYMENT_SVC</span> on cluster NODE_04.</p>
+</div>
+<div class="p-3 bg-surface-container-lowest border-l-2 border-primary">
+<div class="flex justify-between items-start mb-1">
+<span class="text-[10px] font-bold text-primary uppercase">Cluster Health</span>
+<span class="text-[9px] text-slate-500">15m ago</span>
+</div>
+<p class="text-[11px] text-on-surface-variant leading-tight">Auto-scaling group triggered. +4 nodes added to <span class="mono-text text-primary">EU-WEST-2</span>.</p>
+</div>
+</div>
+<button class="mt-4 w-full py-2 border border-outline-variant hover:bg-surface-container-high transition-colors text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                    View Alert History
+                </button>
+</div>
+</div>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full bg-[#181c21] border-t border-white/5 flex justify-around items-center h-16 z-50">
+<button class="flex flex-col items-center gap-1 text-slate-500">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-[10px]">Overview</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-blue-400">
+<span class="material-symbols-outlined">account_tree</span>
+<span class="text-[10px]">Orders</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-slate-500">
+<span class="material-symbols-outlined">monitoring</span>
+<span class="text-[10px]">Metrics</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-slate-500">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-[10px]">Settings</span>
+</button>
+</nav>
+</body></html>
