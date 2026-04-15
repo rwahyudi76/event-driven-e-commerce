@@ -38,7 +38,7 @@ func (c *NotificationConsumer) RegisterConsumers() error {
 	bindings := []struct {
 		queue      string
 		routingKey string
-		handler    func(events.Event) error
+		handler    func(context.Context, events.Event) error
 	}{
 		{"notification.order.confirmed", events.OrderConfirmed, c.handleOrderConfirmed},
 		{"notification.payment.failed", events.PaymentFailed, c.handlePaymentFailed},
@@ -56,7 +56,7 @@ func (c *NotificationConsumer) RegisterConsumers() error {
 }
 
 // handleOrderConfirmed consumes order.confirmed → sends an order confirmation email.
-func (c *NotificationConsumer) handleOrderConfirmed(e events.Event) error {
+func (c *NotificationConsumer) handleOrderConfirmed(_ context.Context, e events.Event) error {
 	var payload events.OrderConfirmedPayload
 	if err := recast(e.Payload, &payload); err != nil {
 		c.logger.Error("notification: unmarshal order.confirmed", zap.Error(err))
@@ -87,7 +87,7 @@ func (c *NotificationConsumer) handleOrderConfirmed(e events.Event) error {
 }
 
 // handlePaymentFailed consumes payment.failed → sends a payment failure notice.
-func (c *NotificationConsumer) handlePaymentFailed(e events.Event) error {
+func (c *NotificationConsumer) handlePaymentFailed(_ context.Context, e events.Event) error {
 	var payload events.PaymentFailedPayload
 	if err := recast(e.Payload, &payload); err != nil {
 		c.logger.Error("notification: unmarshal payment.failed", zap.Error(err))
@@ -119,7 +119,7 @@ func (c *NotificationConsumer) handlePaymentFailed(e events.Event) error {
 }
 
 // handlePaymentCompleted consumes payment.completed → sends an order receipt.
-func (c *NotificationConsumer) handlePaymentCompleted(e events.Event) error {
+func (c *NotificationConsumer) handlePaymentCompleted(_ context.Context, e events.Event) error {
 	var payload events.PaymentCompletedPayload
 	if err := recast(e.Payload, &payload); err != nil {
 		c.logger.Error("notification: unmarshal payment.completed", zap.Error(err))

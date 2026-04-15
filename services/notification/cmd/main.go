@@ -15,6 +15,8 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"go.uber.org/zap"
 
+	"gitlab.com/w11ga/event-driven-ecommerce/notification/internal/email"
+	"gitlab.com/w11ga/event-driven-ecommerce/notification/internal/templates"
 	"gitlab.com/w11ga/event-driven-ecommerce/shared/broker"
 	"gitlab.com/w11ga/event-driven-ecommerce/shared/config"
 	"gitlab.com/w11ga/event-driven-ecommerce/shared/events"
@@ -37,6 +39,21 @@ func main() {
 	}
 	defer logger.Sync() //nolint:errcheck
 
+	// ---- Template engine --------------------------------------------------
+	tmplEngine, err := templates.NewEngine()
+	if err != nil {
+		logger.Fatal("notification-service: template engine init failed", zap.Error(err))
+	}
+
+	// ---- Email sender -----------------------------------------------------
+	sender := email.NewSender(email.Config{
+		Host:      cfg.SMTPHost,
+		Port:      cfg.SMTPPort,
+		User:      cfg.SMTPUser,
+		Pass:      cfg.SMTPPass,
+		FromEmail: cfg.FromEmail,
+	}, logger)
+
 	// ---- RabbitMQ ---------------------------------------------------------
 	ctx := context.Background()
 	_ = ctx // used implicitly in consumers below
@@ -48,11 +65,12 @@ func main() {
 	defer mq.Close()
 
 	// ---- Event consumers --------------------------------------------------
-	// Send confirmation email on order confirmed.
+
+	// order.confirmed → send order confirmation email.
 	if err := mq.Consume(
 		"notification.order.confirmed",
 		events.OrderConfirmed,
-		func(e events.Event) error {
+		func(_ context.Context, e events.Event) error {
 			var p events.OrderConfirmedPayload
 			if err := recastPayload(e.Payload, &p); err != nil {
 				logger.Error("notification: unmarshal OrderConfirmed payload", zap.Error(err))
@@ -62,40 +80,89 @@ func main() {
 				zap.String("order_id", p.OrderID),
 				zap.String("user_id", p.UserID),
 			)
-			// TODO: render email template + send via SMTP in Phase 1
+
+			body, err := tmplEngine.Render(templates.OrderConfirmation, map[string]any{
+				"FromEmail":   cfg.FromEmail,
+				"OrderID":     p.OrderID,
+				"UserID":      p.UserID,
+				"ConfirmedAt": p.ConfirmedAt.Format(time.RFC1123),
+			})
+			if err != nil {
+				logger.Error("notification: render order confirmation template", zap.Error(err))
+				return err
+			}
+
+			subject := fmt.Sprintf("Order #%s Confirmed", p.OrderID)
+			// Recipient email is not part of OrderConfirmedPayload; the user
+			// service owns that data. For now we route to a placeholder derived
+			// from user_id. A production system would look up the address via
+			// the user service or embed it in the event payload.
+			to := fmt.Sprintf("%s@customers.internal", p.UserID)
+			if err := sender.Send(to, subject, body); err != nil {
+				logger.Error("notification: send order confirmation email",
+					zap.String("order_id", p.OrderID),
+					zap.Error(err),
+				)
+				return err
+			}
 			return nil
 		},
 	); err != nil {
 		logger.Fatal("notification-service: consumer start failed", zap.Error(err))
 	}
 
-	// Send failure notification on order cancelled.
+	// order.cancelled → send cancellation notice.
 	if err := mq.Consume(
 		"notification.order.cancelled",
 		events.OrderCancelled,
-		func(e events.Event) error {
+		func(_ context.Context, e events.Event) error {
 			var p events.OrderCancelledPayload
 			if err := recastPayload(e.Payload, &p); err != nil {
+				logger.Error("notification: unmarshal OrderCancelled payload", zap.Error(err))
 				return err
 			}
 			logger.Info("notification: sending cancellation notice",
 				zap.String("order_id", p.OrderID),
 				zap.String("reason", p.Reason),
 			)
-			// TODO: render email template + send via SMTP in Phase 1
+
+			// OrderCancelledPayload does not carry a user_id or recipient email.
+			// We reuse the PaymentFailure template which already models the
+			// cancellation/failure scenario (OrderID + Reason).
+			body, err := tmplEngine.Render(templates.PaymentFailure, map[string]any{
+				"FromEmail": cfg.FromEmail,
+				"OrderID":   p.OrderID,
+				"PaymentID": "",
+				"Reason":    p.Reason,
+			})
+			if err != nil {
+				logger.Error("notification: render order cancelled template", zap.Error(err))
+				return err
+			}
+
+			subject := fmt.Sprintf("Order #%s Cancelled", p.OrderID)
+			// Without a user email in the payload we log and skip sending.
+			// When the payload is extended to include UserEmail this call will
+			// use it directly.
+			logger.Warn("notification: order.cancelled — no user email in payload, skipping SMTP",
+				zap.String("order_id", p.OrderID),
+				zap.String("rendered_body_length", fmt.Sprintf("%d bytes", len(body))),
+				zap.String("subject", subject),
+			)
 			return nil
 		},
 	); err != nil {
 		logger.Fatal("notification-service: consumer start failed", zap.Error(err))
 	}
 
-	// Payment completed — send receipt.
+	// payment.completed → send payment receipt.
 	if err := mq.Consume(
 		"notification.payment.completed",
 		events.PaymentCompleted,
-		func(e events.Event) error {
+		func(_ context.Context, e events.Event) error {
 			var p events.PaymentCompletedPayload
 			if err := recastPayload(e.Payload, &p); err != nil {
+				logger.Error("notification: unmarshal PaymentCompleted payload", zap.Error(err))
 				return err
 			}
 			logger.Info("notification: sending payment receipt",
@@ -103,7 +170,29 @@ func main() {
 				zap.String("payment_id", p.PaymentID),
 				zap.Float64("amount", p.Amount),
 			)
-			// TODO: render receipt template + send in Phase 1
+
+			body, err := tmplEngine.Render(templates.OrderReceipt, map[string]any{
+				"FromEmail":     cfg.FromEmail,
+				"OrderID":       p.OrderID,
+				"PaymentID":     p.PaymentID,
+				"TransactionID": p.TransactionID,
+				"Amount":        fmt.Sprintf("%.2f", p.Amount),
+			})
+			if err != nil {
+				logger.Error("notification: render payment receipt template", zap.Error(err))
+				return err
+			}
+
+			subject := fmt.Sprintf("Payment Receipt for Order #%s", p.OrderID)
+			// Same note as order.cancelled: PaymentCompletedPayload does not
+			// carry the recipient email address. Log the intent and skip SMTP
+			// until the payload or a user lookup provides the address.
+			logger.Warn("notification: payment.completed — no user email in payload, skipping SMTP",
+				zap.String("order_id", p.OrderID),
+				zap.String("payment_id", p.PaymentID),
+				zap.String("rendered_body_length", fmt.Sprintf("%d bytes", len(body))),
+				zap.String("subject", subject),
+			)
 			return nil
 		},
 	); err != nil {

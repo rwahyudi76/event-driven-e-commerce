@@ -54,7 +54,7 @@ func (r *fakeBatchRepo) BatchUpdateStock(_ context.Context, reservations []model
 			return results, nil // soft failure — full rollback, stop processing
 		}
 		r.products[res.ProductID] -= res.Quantity
-		r.reserveHits[res.ProductID]++
+		r.reserveHits[res.ProductID] += res.Quantity
 		results[i].Success = true
 	}
 	return results, nil

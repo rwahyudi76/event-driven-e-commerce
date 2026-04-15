@@ -143,10 +143,10 @@ func main() {
 	}()
 
 	// Graceful shutdown: drain HTTP + wait for in-flight consumers + close resources LIFO
-	mgr := lifecycle.New(logger.Desugar())
-	mgr.Register(mq)  // close RabbitMQ last (drain consumers)
-	mgr.Register(rdb) // close Redis
-	mgr.Register(db)  // close DB pool
+	mgr := lifecycle.New(logger)
+	mgr.Register(mq)                           // close RabbitMQ last (drain consumers)
+	mgr.RegisterFunc(func() { rdb.Close() })   // redis.Client.Close() returns error; wrap it
+	mgr.Register(db)                           // close DB pool
 	mgr.Wait(srv)
 	logger.Info("order-service stopped")
 }

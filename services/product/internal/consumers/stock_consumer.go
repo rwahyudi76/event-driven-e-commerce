@@ -8,11 +8,11 @@ import (
 
 	"go.uber.org/zap"
 
-	"gitlab.com/w11ga/event-driven-ecommerce/shared/broker"
-	"gitlab.com/w11ga/event-driven-ecommerce/shared/events"
 	productcache "gitlab.com/w11ga/event-driven-ecommerce/product/internal/cache"
 	"gitlab.com/w11ga/event-driven-ecommerce/product/internal/models"
 	"gitlab.com/w11ga/event-driven-ecommerce/product/internal/repository"
+	"gitlab.com/w11ga/event-driven-ecommerce/shared/broker"
+	"gitlab.com/w11ga/event-driven-ecommerce/shared/events"
 )
 
 // StockConsumer handles order-driven stock mutations.
@@ -61,7 +61,7 @@ func (c *StockConsumer) RegisterConsumers() error {
 // It attempts to reserve stock for every line item in the order atomically.
 // On success it publishes product.stock_reserved; on failure it publishes
 // product.stock_insufficient for the first item that cannot be satisfied.
-func (c *StockConsumer) handleOrderCreated(e events.Event) error {
+func (c *StockConsumer) handleOrderCreated(ctx context.Context, e events.Event) error {
 	var payload events.OrderCreatedPayload
 	if err := recast(e.Payload, &payload); err != nil {
 		c.logger.Error("stock consumer: unmarshal order.created payload", zap.Error(err))
@@ -83,7 +83,7 @@ func (c *StockConsumer) handleOrderCreated(e events.Event) error {
 		})
 	}
 
-	results, err := c.repo.BatchUpdateStock(context.Background(), reservations)
+	results, err := c.repo.BatchUpdateStock(ctx, reservations)
 	if err != nil {
 		c.logger.Error("stock consumer: batch reserve error",
 			zap.String("order_id", payload.OrderID),
@@ -97,7 +97,7 @@ func (c *StockConsumer) handleOrderCreated(e events.Event) error {
 		if !res.Success {
 			// Find the available stock for the error payload.
 			available := 0
-			if p, fetchErr := c.repo.FindByID(context.Background(), res.ProductID); fetchErr == nil {
+			if p, fetchErr := c.repo.FindByID(ctx, res.ProductID); fetchErr == nil {
 				available = p.Stock
 			}
 
@@ -108,7 +108,7 @@ func (c *StockConsumer) handleOrderCreated(e events.Event) error {
 				Available: available,
 			}
 			evt := events.NewEvent(events.StockInsufficient, e.CorrelationID, insufficientPayload)
-			if pubErr := c.mq.Publish(context.Background(), evt, events.StockInsufficient); pubErr != nil {
+			if pubErr := c.mq.Publish(ctx, evt, events.StockInsufficient); pubErr != nil {
 				c.logger.Error("stock consumer: publish stock_insufficient failed",
 					zap.String("order_id", payload.OrderID),
 					zap.Error(pubErr),
@@ -127,15 +127,15 @@ func (c *StockConsumer) handleOrderCreated(e events.Event) error {
 
 	// All items reserved — invalidate product caches and publish reserved event.
 	for _, res := range reservations {
-		c.cache.Delete(context.Background(), productcache.ProductKey(res.ProductID))
+		c.cache.Delete(ctx, productcache.ProductKey(res.ProductID))
 	}
-	c.cache.DeletePattern(context.Background(), productcache.ListPattern())
+	c.cache.DeletePattern(ctx, productcache.ListPattern())
 
 	reservedEvt := events.NewEvent(events.StockReserved, e.CorrelationID, events.StockReservedPayload{
 		OrderID:    payload.OrderID,
 		ReservedAt: time.Now().UTC(),
 	})
-	if err := c.mq.Publish(context.Background(), reservedEvt, events.StockReserved); err != nil {
+	if err := c.mq.Publish(ctx, reservedEvt, events.StockReserved); err != nil {
 		c.logger.Error("stock consumer: publish stock_reserved failed",
 			zap.String("order_id", payload.OrderID),
 			zap.Error(err),
@@ -153,7 +153,7 @@ func (c *StockConsumer) handleOrderCreated(e events.Event) error {
 // handleOrderCancelled is called when an order.cancelled event is delivered.
 // It releases all reserved stock back to the available pool and publishes
 // product.stock_released.
-func (c *StockConsumer) handleOrderCancelled(e events.Event) error {
+func (c *StockConsumer) handleOrderCancelled(ctx context.Context, e events.Event) error {
 	var payload events.OrderCancelledPayload
 	if err := recast(e.Payload, &payload); err != nil {
 		c.logger.Error("stock consumer: unmarshal order.cancelled payload", zap.Error(err))
@@ -165,9 +165,9 @@ func (c *StockConsumer) handleOrderCancelled(e events.Event) error {
 		zap.String("reason", payload.Reason),
 	)
 
-	// We need the items to know what to release. The order.cancelled payload
-	// does not carry line items — query inventory_logs for this order instead.
-	reservations, err := c.getReservationsForOrder(context.Background(), payload.OrderID)
+	// The order.cancelled payload does not carry line items — query
+	// inventory_logs for this order to reconstruct what was reserved.
+	reservations, err := c.getReservationsForOrder(ctx, payload.OrderID)
 	if err != nil {
 		c.logger.Error("stock consumer: query reservations failed",
 			zap.String("order_id", payload.OrderID),
@@ -183,7 +183,7 @@ func (c *StockConsumer) handleOrderCancelled(e events.Event) error {
 		return nil
 	}
 
-	if err := c.repo.BatchReleaseStock(context.Background(), reservations); err != nil {
+	if err := c.repo.BatchReleaseStock(ctx, reservations); err != nil {
 		c.logger.Error("stock consumer: batch release failed",
 			zap.String("order_id", payload.OrderID),
 			zap.Error(err),
@@ -193,15 +193,15 @@ func (c *StockConsumer) handleOrderCancelled(e events.Event) error {
 
 	// Invalidate caches for all affected products.
 	for _, res := range reservations {
-		c.cache.Delete(context.Background(), productcache.ProductKey(res.ProductID))
+		c.cache.Delete(ctx, productcache.ProductKey(res.ProductID))
 	}
-	c.cache.DeletePattern(context.Background(), productcache.ListPattern())
+	c.cache.DeletePattern(ctx, productcache.ListPattern())
 
 	releasedEvt := events.NewEvent(events.StockReleased, e.CorrelationID, events.StockReleasedPayload{
 		OrderID:    payload.OrderID,
 		ReleasedAt: time.Now().UTC(),
 	})
-	if err := c.mq.Publish(context.Background(), releasedEvt, events.StockReleased); err != nil {
+	if err := c.mq.Publish(ctx, releasedEvt, events.StockReleased); err != nil {
 		c.logger.Error("stock consumer: publish stock_released failed",
 			zap.String("order_id", payload.OrderID),
 			zap.Error(err),

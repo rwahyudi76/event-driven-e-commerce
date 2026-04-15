@@ -16,9 +16,13 @@ import (
 	"github.com/redis/go-redis/v9"
 	"go.uber.org/zap"
 
+	"gitlab.com/w11ga/event-driven-ecommerce/payment/internal/consumers"
+	"gitlab.com/w11ga/event-driven-ecommerce/payment/internal/handlers"
+	internalmw "gitlab.com/w11ga/event-driven-ecommerce/payment/internal/middleware"
+	"gitlab.com/w11ga/event-driven-ecommerce/payment/internal/psp"
+	"gitlab.com/w11ga/event-driven-ecommerce/payment/internal/repository"
 	"gitlab.com/w11ga/event-driven-ecommerce/shared/broker"
 	"gitlab.com/w11ga/event-driven-ecommerce/shared/config"
-	"gitlab.com/w11ga/event-driven-ecommerce/shared/events"
 	"gitlab.com/w11ga/event-driven-ecommerce/shared/health"
 	"gitlab.com/w11ga/event-driven-ecommerce/shared/metrics"
 	"gitlab.com/w11ga/event-driven-ecommerce/shared/middleware"
@@ -82,21 +86,15 @@ func main() {
 	}
 	defer mq.Close()
 
+	// ---- Domain dependencies ----------------------------------------------
+	paymentRepo := repository.NewPaymentRepo(db)
+	idempotency := internalmw.NewIdempotencyMiddleware(rdb, logger)
+	provider := psp.NewSimulatedPSP()
+
 	// ---- Event consumers --------------------------------------------------
-	// Order confirmed → initiate payment.
-	if err := mq.Consume(
-		"payment.order.confirmed",
-		events.OrderConfirmed,
-		func(ctx context.Context, e events.Event) error {
-			logger.Info("payment-service: order confirmed, initiating payment",
-				zap.String("event_id", e.ID),
-				zap.String("correlation_id", e.CorrelationID),
-			)
-			// TODO: create payment record, call PSP in Phase 1
-			return nil
-		},
-	); err != nil {
-		logger.Fatal("payment-service: consumer start failed", zap.Error(err))
+	consumer := consumers.NewPaymentConsumer(paymentRepo, provider, mq, idempotency, logger)
+	if err := consumer.RegisterAll(); err != nil {
+		logger.Fatal("payment-service: consumer registration failed", zap.Error(err))
 	}
 
 	// ---- Router -----------------------------------------------------------
@@ -113,10 +111,8 @@ func main() {
 	r.Get("/health", checker.Handler())
 	r.Handle("/metrics", promhttp.Handler())
 
-	// Payment endpoints.
-	r.Post("/", notImplemented("create-payment"))
-	r.Get("/{id}", notImplemented("get-payment"))
-	r.Post("/{id}/refund", notImplemented("refund-payment"))
+	// Payment endpoints — wired through PaymentHandler.
+	handlers.NewPaymentHandler(r, paymentRepo, provider, mq, logger)
 
 	// PSP webhook endpoint (public — no auth header from external PSP).
 	r.Post("/webhook", notImplemented("payment-webhook"))

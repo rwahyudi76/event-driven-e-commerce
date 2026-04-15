@@ -5,13 +5,13 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
-	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
 
 	"gitlab.com/w11ga/event-driven-ecommerce/payment/internal/models"
+	"gitlab.com/w11ga/event-driven-ecommerce/payment/internal/psp"
 	"gitlab.com/w11ga/event-driven-ecommerce/payment/internal/repository"
 	"gitlab.com/w11ga/event-driven-ecommerce/shared/broker"
 	"gitlab.com/w11ga/event-driven-ecommerce/shared/events"
@@ -20,7 +20,8 @@ import (
 
 // PaymentHandler wires HTTP routes for the payment service.
 type PaymentHandler struct {
-	payments *repository.PaymentRepo
+	payments repository.PaymentRepository
+	provider psp.PSP
 	mq       *broker.Client
 	logger   *zap.Logger
 }
@@ -28,11 +29,12 @@ type PaymentHandler struct {
 // NewPaymentHandler constructs a PaymentHandler and registers routes on r.
 func NewPaymentHandler(
 	r chi.Router,
-	payments *repository.PaymentRepo,
+	payments repository.PaymentRepository,
+	provider psp.PSP,
 	mq *broker.Client,
 	logger *zap.Logger,
 ) *PaymentHandler {
-	h := &PaymentHandler{payments: payments, mq: mq, logger: logger}
+	h := &PaymentHandler{payments: payments, provider: provider, mq: mq, logger: logger}
 	r.Post("/", h.CreatePayment)
 	r.Get("/{order_id}", h.GetPayment)
 	return h
@@ -84,8 +86,8 @@ func (h *PaymentHandler) CreatePayment(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Simulate asynchronously so the HTTP response is not blocked.
-	go SimulateAndPublish(created, h.payments, h.mq, h.logger)
+	// Charge via PSP asynchronously so the HTTP response is not blocked.
+	go ChargeAndPublish(context.Background(), created, h.payments, h.provider, h.mq, h.logger)
 
 	writeJSON(w, http.StatusCreated, created)
 }
@@ -113,70 +115,94 @@ func (h *PaymentHandler) GetPayment(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, payment)
 }
 
-// SimulateAndPublish performs an 80% success / 20% failure simulation,
-// persists the outcome, and publishes payment.completed or payment.failed.
-// Exported so the payment consumer can call it directly.
-func SimulateAndPublish(
+// ChargeAndPublish sends a charge request to the PSP, persists the outcome,
+// and publishes payment.completed or payment.failed.
+//
+// It is exported so that the payment consumer can reuse the same logic path
+// without duplicating PSP-dispatch code. The caller decides the context
+// lifetime — the consumer passes a background context because the goroutine
+// runs after the AMQP ack.
+func ChargeAndPublish(
+	ctx context.Context,
 	p *models.Payment,
-	repo *repository.PaymentRepo,
+	repo repository.PaymentRepository,
+	provider psp.PSP,
 	mq *broker.Client,
 	logger *zap.Logger,
 ) {
-	// 1-3 second delay to simulate payment gateway latency.
-	delay := time.Duration(1+time.Now().UnixNano()%3) * time.Second
-	time.Sleep(delay)
+	req := psp.ChargeRequest{
+		PaymentID:     p.ID,
+		OrderID:       p.OrderID,
+		Amount:        p.Amount,
+		Currency:      "USD", // default until currency is carried on the order payload
+		PaymentMethod: string(p.PaymentMethod),
+	}
 
-	ctx := context.Background()
+	result, err := provider.Charge(ctx, req)
+	if err != nil {
+		chargeErr := &psp.ChargeError{}
+		reason := "gateway error"
+		if errors.As(err, &chargeErr) {
+			reason = chargeErr.Message
+		}
 
-	// 80% success: low-bit of nanoseconds is a cheap pseudo-random discriminator.
-	success := time.Now().UnixNano()%10 < 8
-
-	if success {
-		txID := uuid.NewString()
-		_, err := repo.UpdateStatus(ctx, p.ID, models.PaymentStatusCompleted, txID, "")
-		if err != nil {
-			logger.Error("simulate: update payment status failed", zap.Error(err))
+		if _, dbErr := repo.UpdateStatus(ctx, p.ID, models.PaymentStatusFailed, "", reason); dbErr != nil {
+			logger.Error("charge: update status failed after PSP decline",
+				zap.String("payment_id", p.ID),
+				zap.Error(dbErr),
+			)
 			return
 		}
-		payload := events.PaymentCompletedPayload{
-			OrderID:       p.OrderID,
-			PaymentID:     p.ID,
-			Amount:        p.Amount,
-			TransactionID: txID,
-		}
-		evt := events.NewEvent(events.PaymentCompleted, p.OrderID, payload)
-		if err := mq.Publish(ctx, evt, events.PaymentCompleted); err != nil {
-			logger.Error("simulate: publish payment.completed failed", zap.Error(err))
-			return
-		}
-		logger.Info("payment simulation: success",
-			zap.String("payment_id", p.ID),
-			zap.String("order_id", p.OrderID),
-			zap.String("transaction_id", txID),
-		)
-	} else {
-		reason := "simulated gateway decline"
-		_, err := repo.UpdateStatus(ctx, p.ID, models.PaymentStatusFailed, "", reason)
-		if err != nil {
-			logger.Error("simulate: update payment status failed", zap.Error(err))
-			return
-		}
+
 		payload := events.PaymentFailedPayload{
 			OrderID:   p.OrderID,
 			PaymentID: p.ID,
 			Reason:    reason,
 		}
 		evt := events.NewEvent(events.PaymentFailed, p.OrderID, payload)
-		if err := mq.Publish(ctx, evt, events.PaymentFailed); err != nil {
-			logger.Error("simulate: publish payment.failed failed", zap.Error(err))
-			return
+		if pubErr := mq.Publish(ctx, evt, events.PaymentFailed); pubErr != nil {
+			logger.Error("charge: publish payment.failed failed",
+				zap.String("payment_id", p.ID),
+				zap.Error(pubErr),
+			)
 		}
-		logger.Info("payment simulation: failed",
+		logger.Info("payment charge declined",
 			zap.String("payment_id", p.ID),
 			zap.String("order_id", p.OrderID),
 			zap.String("reason", reason),
 		)
+		return
 	}
+
+	// Successful charge — persist transaction ID and transition to completed.
+	if _, dbErr := repo.UpdateStatus(ctx, p.ID, models.PaymentStatusCompleted, result.TransactionID, ""); dbErr != nil {
+		logger.Error("charge: update status failed after PSP success",
+			zap.String("payment_id", p.ID),
+			zap.Error(dbErr),
+		)
+		return
+	}
+
+	payload := events.PaymentCompletedPayload{
+		OrderID:       p.OrderID,
+		PaymentID:     p.ID,
+		Amount:        p.Amount,
+		TransactionID: result.TransactionID,
+	}
+	evt := events.NewEvent(events.PaymentCompleted, p.OrderID, payload)
+	if pubErr := mq.Publish(ctx, evt, events.PaymentCompleted); pubErr != nil {
+		logger.Error("charge: publish payment.completed failed",
+			zap.String("payment_id", p.ID),
+			zap.Error(pubErr),
+		)
+		return
+	}
+
+	logger.Info("payment charge succeeded",
+		zap.String("payment_id", p.ID),
+		zap.String("order_id", p.OrderID),
+		zap.String("transaction_id", result.TransactionID),
+	)
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {

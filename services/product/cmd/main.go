@@ -18,10 +18,13 @@ import (
 
 	"gitlab.com/w11ga/event-driven-ecommerce/shared/broker"
 	"gitlab.com/w11ga/event-driven-ecommerce/shared/config"
-	"gitlab.com/w11ga/event-driven-ecommerce/shared/events"
 	"gitlab.com/w11ga/event-driven-ecommerce/shared/health"
 	"gitlab.com/w11ga/event-driven-ecommerce/shared/metrics"
 	"gitlab.com/w11ga/event-driven-ecommerce/shared/middleware"
+
+	productcache "gitlab.com/w11ga/event-driven-ecommerce/product/internal/cache"
+	"gitlab.com/w11ga/event-driven-ecommerce/product/internal/consumers"
+	"gitlab.com/w11ga/event-driven-ecommerce/product/internal/repository"
 )
 
 func main() {
@@ -82,36 +85,16 @@ func main() {
 	}
 	defer mq.Close()
 
-	// ---- Event consumers --------------------------------------------------
-	// Reserve stock when an order is created.
-	if err := mq.Consume(
-		"product.order.created",
-		events.OrderCreated,
-		func(ctx context.Context, e events.Event) error {
-			logger.Info("product-service: received order.created",
-				zap.String("event_id", e.ID),
-				zap.String("correlation_id", e.CorrelationID),
-			)
-			// TODO: implement stock reservation logic in Phase 1
-			return nil
-		},
-	); err != nil {
-		logger.Fatal("product-service: consumer start failed", zap.Error(err))
-	}
+	// ---- Repositories & cache ------------------------------------------------
+	repo := repository.NewProductRepo(db)
+	cache := productcache.NewProductCache(rdb, logger)
 
-	// Release stock when an order is cancelled.
-	if err := mq.Consume(
-		"product.order.cancelled",
-		events.OrderCancelled,
-		func(ctx context.Context, e events.Event) error {
-			logger.Info("product-service: received order.cancelled",
-				zap.String("event_id", e.ID),
-			)
-			// TODO: implement stock release logic in Phase 1
-			return nil
-		},
-	); err != nil {
-		logger.Fatal("product-service: consumer start failed", zap.Error(err))
+	// ---- Event consumers --------------------------------------------------
+	// StockConsumer handles stock reservation (order.created) and
+	// stock release (order.cancelled) events atomically via DB transactions.
+	stockConsumer := consumers.NewStockConsumer(repo, cache, mq, logger)
+	if err := stockConsumer.RegisterConsumers(); err != nil {
+		logger.Fatal("product-service: stock consumer registration failed", zap.Error(err))
 	}
 
 	// ---- Router -----------------------------------------------------------

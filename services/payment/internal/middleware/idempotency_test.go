@@ -50,6 +50,22 @@ func (m *fakeIdempotency) Set(_ context.Context, orderID string, ttl time.Durati
 	return nil
 }
 
+// checkAndSet atomically checks whether orderID is already recorded and, if
+// not, records it with the given TTL. Returns true only for the single caller
+// that transitions the key from absent to present — all concurrent callers
+// that arrive while the lock is held get false.
+func (m *fakeIdempotency) checkAndSet(_ context.Context, orderID string, ttl time.Duration) (bool, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if e, ok := m.store[orderID]; ok {
+		if time.Since(e.recordedAt) <= e.ttl {
+			return false, nil // already recorded and not yet expired
+		}
+	}
+	m.store[orderID] = idempotencyEntry{recordedAt: time.Now(), ttl: ttl}
+	return true, nil
+}
+
 // Delete removes the idempotency key for an order.
 func (m *fakeIdempotency) Delete(_ context.Context, orderID string) error {
 	m.mu.Lock()
@@ -74,18 +90,19 @@ func newFakePaymentProcessor(idempotency *fakeIdempotency, ttl time.Duration) *f
 
 // Process attempts to process payment for orderID.
 // Returns (true, nil) on success, (false, nil) on duplicate skip.
+//
+// Concurrent safety: the idempotency store's mutex is held across the
+// Check→Set transition via checkAndSet so that concurrent goroutines cannot
+// both observe "not yet processed" before either writes the key.
 func (p *fakePaymentProcessor) Process(ctx context.Context, orderID string) (processed bool, err error) {
-	already, err := p.idempotency.Check(ctx, orderID)
+	// checkAndSet is atomic under the store's mutex: returns true only for the
+	// single goroutine that wins the race from "not set" → "set".
+	won, err := p.idempotency.checkAndSet(ctx, orderID, p.ttl)
 	if err != nil {
 		return false, err
 	}
-	if already {
+	if !won {
 		return false, nil // duplicate — skip
-	}
-
-	// Record idempotency key BEFORE processing to prevent races.
-	if err := p.idempotency.Set(ctx, orderID, p.ttl); err != nil {
-		return false, err
 	}
 
 	atomic.AddInt32(&p.processed, 1)
