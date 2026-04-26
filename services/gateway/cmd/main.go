@@ -17,6 +17,7 @@ import (
 	"github.com/redis/go-redis/v9"
 	"go.uber.org/zap"
 
+	"gitlab.com/w11ga/event-driven-ecommerce/gateway/internal/reqtrace"
 	"gitlab.com/w11ga/event-driven-ecommerce/shared/config"
 	"gitlab.com/w11ga/event-driven-ecommerce/shared/middleware"
 )
@@ -67,12 +68,16 @@ func main() {
 	orderProxy   := makeProxy(cfg.OrderServiceURL)
 	paymentProxy := makeProxy(cfg.PaymentServiceURL)
 
+	// Request tracing (APM)
+	traceStore := reqtrace.NewJSONFileStore(".logs/traces.jsonl")
+
 	// ---- Router -----------------------------------------------------------
 	r := chi.NewRouter()
 
 	// Global middleware stack.
 	r.Use(chimiddleware.Recoverer)
 	r.Use(chimiddleware.RealIP)
+	r.Use(reqtrace.Middleware(traceStore))
 	r.Use(middleware.CorrelationID)
 	r.Use(middleware.RequestLogger(logger))
 	r.Use(middleware.CORS(middleware.DefaultCORSConfig()))
