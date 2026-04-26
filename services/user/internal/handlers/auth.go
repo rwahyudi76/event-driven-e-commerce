@@ -15,7 +15,6 @@ import (
 	"golang.org/x/crypto/bcrypt"
 
 	"gitlab.com/w11ga/event-driven-ecommerce/shared/middleware"
-	"gitlab.com/w11ga/event-driven-ecommerce/user/internal/cache"
 	"gitlab.com/w11ga/event-driven-ecommerce/user/internal/models"
 	"gitlab.com/w11ga/event-driven-ecommerce/user/internal/repository"
 )
@@ -25,18 +24,39 @@ const (
 	refreshTokenTTL = 7 * 24 * time.Hour
 )
 
+// UserRepository defines the persistence operations the auth handler needs.
+type UserRepository interface {
+	Create(ctx context.Context, email, passwordHash, name string, role models.Role) (*models.User, error)
+	FindByEmail(ctx context.Context, email string) (*models.User, error)
+	FindByID(ctx context.Context, id string) (*models.User, error)
+	Update(ctx context.Context, id, name, email string) (*models.User, error)
+	StoreRefreshToken(ctx context.Context, userID, tokenHash string, expiresAt time.Time) error
+	FindRefreshToken(ctx context.Context, tokenHash string) (string, error)
+	RevokeRefreshToken(ctx context.Context, tokenHash string) error
+	RevokeAllUserTokens(ctx context.Context, userID string) error
+}
+
+// SessionManager defines the session/blacklist operations the auth handler needs.
+type SessionManager interface {
+	Store(ctx context.Context, userID, tokenHash string, ttl time.Duration) error
+	Blacklist(ctx context.Context, tokenHash string, ttl time.Duration) error
+	IsBlacklisted(ctx context.Context, tokenHash string) bool
+	DeleteAllSessions(ctx context.Context, userID string) error
+	ActiveSessionCount(ctx context.Context, userID string) (int64, error)
+}
+
 // AuthHandler handles registration, login, refresh and logout flows.
 type AuthHandler struct {
-	repo      *repository.UserRepo
-	sessions  *cache.SessionStore
+	repo      UserRepository
+	sessions  SessionManager
 	jwtSecret []byte
 	logger    *zap.Logger
 }
 
 // NewAuthHandler returns a wired AuthHandler.
 func NewAuthHandler(
-	repo *repository.UserRepo,
-	sessions *cache.SessionStore,
+	repo UserRepository,
+	sessions SessionManager,
 	jwtSecret string,
 	logger *zap.Logger,
 ) *AuthHandler {

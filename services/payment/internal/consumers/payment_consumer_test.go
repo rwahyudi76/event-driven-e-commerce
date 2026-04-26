@@ -226,16 +226,16 @@ func (c *testPaymentConsumer) handle(ctx context.Context, e events.Event) error 
 	if chargeErr != nil {
 		reason := chargeErr.Error()
 		c.payments.UpdateStatus(ctx, created.ID, models.PaymentStatusFailed, "", reason) //nolint:errcheck
-		c.publisher.Publish(ctx, events.NewEvent(events.PaymentFailed, e.CorrelationID, events.PaymentFailedPayload{
+		c.publisher.Publish(ctx, events.NewEvent(events.PaymentFailed, e.CorrelationID, events.PaymentFailedPayload{ //nolint:errcheck
 			OrderID: p.OrderID, PaymentID: created.ID, Reason: reason,
-		}), events.PaymentFailed) //nolint:errcheck
+		}), events.PaymentFailed)
 		return nil
 	}
 
 	c.payments.UpdateStatus(ctx, created.ID, models.PaymentStatusCompleted, result.TransactionID, "") //nolint:errcheck
-	c.publisher.Publish(ctx, events.NewEvent(events.PaymentCompleted, e.CorrelationID, events.PaymentCompletedPayload{
+	c.publisher.Publish(ctx, events.NewEvent(events.PaymentCompleted, e.CorrelationID, events.PaymentCompletedPayload{ //nolint:errcheck
 		OrderID: p.OrderID, PaymentID: created.ID, Amount: created.Amount, TransactionID: result.TransactionID,
-	}), events.PaymentCompleted) //nolint:errcheck
+	}), events.PaymentCompleted)
 
 	return nil
 }

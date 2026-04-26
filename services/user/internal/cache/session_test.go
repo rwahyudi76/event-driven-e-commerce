@@ -13,19 +13,6 @@ import (
 // requiring a live Redis connection.
 // ---------------------------------------------------------------------------
 
-type fakeRedis struct {
-	mu      sync.Mutex
-	sets    map[string]map[string]float64 // key → member → score (sorted sets)
-	strings map[string]string             // key → value (plain keys)
-}
-
-func newFakeRedis() *fakeRedis {
-	return &fakeRedis{
-		sets:    make(map[string]map[string]float64),
-		strings: make(map[string]string),
-	}
-}
-
 // fakeSessionStore mirrors the behaviour of cache.SessionStore but is
 // entirely in-process. It enforces the maxSessionsPerUser=5 cap,
 // the blacklist, and the active session count.

@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"os"
@@ -117,13 +116,6 @@ func graphiqlHandler(w http.ResponseWriter, r *http.Request) {
   </script>
 </body>
 </html>`)
-}
-
-// writeJSON is a small helper used only in this file.
-func writeJSON(w http.ResponseWriter, code int, body any) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(code)
-	_ = json.NewEncoder(w).Encode(body)
 }
 
 func getEnv(key, def string) string {

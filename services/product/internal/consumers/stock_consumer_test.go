@@ -185,7 +185,7 @@ func (c *testStockConsumer) handleOrderCancelled(e events.Event) error {
 	// Retrieve the reservations that were previously made for this order.
 	// In the fake we keep this simple: return all products that were reserved.
 	var reservations []models.StockReservation
-	for pid, _ := range c.repo.reserveHits {
+	for pid := range c.repo.reserveHits {
 		reservations = append(reservations, models.StockReservation{
 			ProductID: pid, Quantity: c.repo.reserveHits[pid], OrderID: payload.OrderID,
 		})

@@ -1,0 +1,11 @@
+# Gitleaks configuration — allowlist known false positives.
+# All entries below are placeholder values, documentation examples, or test fixtures.
+
+[allowlist]
+  description = "Global allowlist for false positives"
+  paths = [
+    '''docs/API\.md''',
+    '''docs/FAILURE_SCENARIOS\.md''',
+    '''k8s/secrets\.yaml''',
+    '''tests/security/security_test\.go''',
+  ]

@@ -1,6 +1,7 @@
 # ---- Build stage ----------------------------------------------------------
 FROM golang:1.22-alpine AS builder
 
+# hadolint ignore=DL3018
 RUN apk add --no-cache git ca-certificates tzdata
 
 WORKDIR /build
@@ -8,9 +9,8 @@ WORKDIR /build
 COPY shared/ /shared/
 COPY services/product/ .
 
-RUN go mod download
-
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
+RUN go mod download \
+ && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
     go build -ldflags="-w -s" -o /product-service ./cmd/main.go
 
 # ---- Runtime stage --------------------------------------------------------

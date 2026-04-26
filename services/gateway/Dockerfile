@@ -1,6 +1,7 @@
 # ---- Build stage ----------------------------------------------------------
 FROM golang:1.22-alpine AS builder
 
+# hadolint ignore=DL3018
 RUN apk add --no-cache git ca-certificates tzdata
 
 WORKDIR /build
@@ -11,11 +12,9 @@ COPY shared/ /shared/
 # Copy service source.
 COPY services/gateway/ .
 
-# Download dependencies.
-RUN go mod download
-
-# Build a statically linked binary.
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
+# Download dependencies and build a statically linked binary.
+RUN go mod download \
+ && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
     go build -ldflags="-w -s" -o /gateway ./cmd/main.go
 
 # ---- Runtime stage --------------------------------------------------------
