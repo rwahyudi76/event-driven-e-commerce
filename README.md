@@ -322,3 +322,30 @@ k6 run tests/load/k6_order_flow.js
 ├── Makefile
 └── .env.example
 ```
+
+---
+
+## Bahasa Indonesia
+
+### Tentang Proyek
+
+Platform e-commerce berbasis event-driven microservices yang dibangun dengan Go, RabbitMQ, PostgreSQL, dan Redis. Mendemonstrasikan pola Saga Orchestration untuk transaksi terdistribusi lintas layanan yang dapat di-deploy secara independen.
+
+### Fitur Utama
+
+- **Saga Orchestration** — Koordinasi transaksi multi-service dengan rollback otomatis jika gagal.
+- **Event Sourcing** — Setiap perubahan state tercatat sebagai event yang tidak dapat diubah.
+- **CQRS** — Pemisahan command (write) dan query (read) untuk performa optimal.
+- **Idempotent Consumers** — Proses event dengan aman tanpa duplikasi.
+- **Dead Letter Queue** — Tangani message yang gagal diproses dengan retry strategy.
+- **Circuit Breaker** — Cegah cascade failure antar layanan.
+
+### Teknologi
+
+Go, RabbitMQ, PostgreSQL, Redis, Docker, gRPC, Prometheus, Grafana
+
+---
+
+## License
+
+This project is part of the [BaoDev.studio](https://baodev.studio/) portfolio. Source code is available for review and learning purposes.
