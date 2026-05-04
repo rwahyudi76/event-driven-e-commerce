@@ -1,3 +1,15 @@
+<div align="center">
+
+**Built by [BaoDev.studio](https://baodev.studio/)** — Senior Engineers + AI Agents
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Rizky%20Wahyudi-0A66C2?logo=linkedin)](https://www.linkedin.com/in/rizky-wahyudi76/)
+[![Portfolio](https://img.shields.io/badge/Portfolio-baodev.studio-000?logo=googlechrome&logoColor=white)](https://baodev.studio/)
+
+</div>
+
+---
+
+
 # Event-Driven E-Commerce Platform
 
 A production-grade, event-driven microservices e-commerce backend built with Go, RabbitMQ, PostgreSQL, and Redis. Demonstrates the Saga Orchestration pattern for distributed transactions across independently deployable services.
